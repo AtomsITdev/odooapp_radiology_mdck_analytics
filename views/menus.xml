@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- History Menus -->
+    <menuitem id="menu_radiology_cash_commission_payment"
+        name="Historique Caisse"
+        parent="menu_radiology_commission_root"
+        action="action_radiology_cash_commission_payment"
+        sequence="10" />
+
+    <menuitem id="menu_radiology_bank_commission_payment"
+        name="Historique Banque"
+        parent="menu_radiology_commission_root"
+        action="action_radiology_bank_commission_payment"
+        sequence="20" />
+
+    <menuitem id="menu_radiology_night_shift_operation"
+        name="Gardes de Nuit"
+        parent="menu_radiology_analytics_root"
+        action="action_radiology_night_shift_operation"
+        sequence="15" />
+</odoo>

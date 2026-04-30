@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_radiology_analytics_dashboard" model="ir.actions.client">
+        <field name="name">Statistiques</field>
+        <field name="tag">odooapp_radiology_mdck_analytics.dashboard</field>
+    </record>
+
+    <record id="view_sale_order_form_inherit_radiology_analytics" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.radiology.analytics</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='sale_header']" position="after">
+                <group name="radiology_details" string="Radiologie" col="2">
+                    <group>
+                        <field name="radiologist_id" />
+                        <field name="technician_id" />
+                    </group>
+                    <group>
+                        <field name="referring_doctor_id" />
+                        <field name="patient_sector" />
+                        <field name="modality_tags" />
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_move_form_inherit_radiology" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.radiology</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@id='header_left_group']" position="inside">
+                <field name="radiologist_id" invisible="move_type != 'out_invoice'" />
+                <field name="technician_id" invisible="move_type != 'out_invoice'" />
+                <field name="modality_tags" invisible="move_type != 'out_invoice'" />
+            </xpath>
+            <xpath expr="//group[@id='header_right_group']" position="inside">
+                <field name="referring_doctor_id" invisible="move_type != 'out_invoice'" />
+                <field name="patient_sector" invisible="move_type != 'out_invoice'" />
+                <field name="net_revenue" invisible="move_type != 'out_invoice'" readonly="1" />
+                <field name="radiologist_commission_amount" invisible="move_type != 'out_invoice'" readonly="1" />
+                <field name="referring_commission_amount" invisible="move_type != 'out_invoice'" readonly="1" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_out_invoice_tree_inherit_radiology" model="ir.ui.view">
+        <field name="name">account.move.out.invoice.tree.inherit.radiology</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_out_invoice_tree" />
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="multi_edit">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_user_id']" position="after">
+                <field name="radiologist_id" optional="hide" />
+                <field name="referring_doctor_id" optional="hide" />
+                <field name="technician_id" optional="hide" />
+                <field name="patient_sector" optional="hide" />
+                <field name="modality_tags" optional="show" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_quotation_tree_inherit_radiology" model="ir.ui.view">
+        <field name="name">sale.order.tree.inherit.radiology</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_quotation_tree" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="modality_tags" optional="show" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_order_tree_inherit_radiology" model="ir.ui.view">
+        <field name="name">sale.order.tree.inherit.radiology.order</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_tree" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='team_id']" position="after">
+                <field name="modality_tags" optional="show" />
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_radiology_analytics_dashboard"
+        name="Tableau de Bord"
+        parent="menu_radiology_analytics_root"
+        action="action_radiology_analytics_dashboard"
+        sequence="1" />
+</odoo>

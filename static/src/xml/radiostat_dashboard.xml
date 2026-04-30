@@ -1,0 +1,759 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="odooapp_radiology_mdck_analytics.Dashboard">
+        <div class="o_radiostat_dashboard d-flex h-100">
+            <!-- Sidebar overlay (mobile) -->
+            <div class="sidebar-overlay" t-ref="sidebarOverlay" t-on-click="closeSidebar"/>
+
+            <!-- Mobile menu button -->
+            <button class="sidebar-toggle-btn" t-on-click="toggleSidebar" title="Menu">
+                <i class="fa fa-bars"/>
+            </button>
+
+            <!-- Sidebar -->
+            <div class="o_dashboard_sidebar bg-white border-end d-flex flex-column" t-ref="sidebar">
+                <div class="p-3 border-bottom mb-2">
+                    <h5 class="m-0 fw-bold text-uppercase small text-muted">Statistiques</h5>
+                </div>
+                
+                <div class="flex-grow-1 overflow-auto">
+                    <div class="menu-section px-3 mt-3 mb-2">
+                        <span class="text-uppercase x-small fw-bold text-muted">Analyse</span>
+                    </div>
+                    <nav class="nav flex-column px-2">
+                        <a href="#" class="nav-link py-2 px-3 rounded d-flex align-items-center mb-1" 
+                           t-att-class="state.activeView === 'overview' ? 'active shadow-sm bg-purple-light text-purple' : 'text-dark'"
+                           t-on-click="() => this.changeView('overview')">
+                            <i class="fa fa-th-large me-3"></i> Vue générale
+                        </a>
+                         <a href="#" class="nav-link py-2 px-3 rounded d-flex align-items-center mb-1"
+                             t-att-class="state.activeView === 'commissions' ? 'active shadow-sm bg-purple-light text-purple' : 'text-dark'"
+                             t-on-click="() => this.changeView('commissions')">
+                              <i class="fa fa-money me-3"></i> Commissions
+                          </a>
+                          <a href="#" class="nav-link py-2 px-3 rounded d-flex align-items-center mb-1"
+                             t-att-class="state.activeView === 'referrers' ? 'active shadow-sm bg-purple-light text-purple' : 'text-dark'"
+                             t-on-click="() => this.changeView('referrers')">
+                              <i class="fa fa-stethoscope me-3"></i> Prescripteurs
+                          </a>
+                    </nav>
+
+                    <div class="menu-section px-3 mt-4 mb-2">
+                        <span class="text-uppercase x-small fw-bold text-muted">Gestion</span>
+                    </div>
+                    <nav class="nav flex-column px-2">
+                        <a href="#" class="nav-link py-2 px-3 rounded d-flex align-items-center mb-1 text-dark"
+                           t-att-class="state.activeView === 'caisse' ? 'active shadow-sm bg-purple-light text-purple' : 'text-dark'"
+                           t-on-click="() => this.changeView('caisse')">
+                            <i class="fa fa-bank me-3"></i> Caisse / Banque
+                        </a>
+                        <a href="#" class="nav-link py-2 px-3 rounded d-flex align-items-center mb-1 text-dark"
+                           t-att-class="state.activeView === 'gardes' ? 'active shadow-sm bg-purple-light text-purple' : 'text-dark'"
+                           t-on-click="() => this.changeView('gardes')">
+                            <i class="fa fa-moon-o me-3"></i> Gardes de Nuit
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="o_dashboard_main flex-grow-1 bg-light overflow-auto">
+                <Layout display="props.display">
+                    <div class="container-fluid p-4">
+                        <!-- Custom Action Bar -->
+                        <div t-if="state.activeView !== 'caisse'" class="dashboard-action-bar d-flex justify-content-between align-items-center mb-4 p-3 bg-white rounded-4 shadow-sm border border-light" style="border-color: #ede9f5 !important;">
+                            <h4 class="m-0 fw-bold" style="color: #1e1631;">
+                                <t t-if="state.activeView === 'overview'">Performance Globale</t>
+                                 <t t-if="state.activeView === 'commissions'">Suivi des Commissions</t>
+                                 <t t-if="state.activeView === 'gardes'">Suivi des Gardes de Nuit</t>
+                                 <t t-if="state.activeView === 'referrers'">Analyse Prescripteurs</t>
+                             </h4>
+                            <div class="dashboard-filters d-flex align-items-center gap-2">
+                                <!-- Period Filter -->
+                                <div class="dropdown">
+                                    <button class="btn btn-purple dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fa fa-calendar"></i>
+                                        <span t-esc="this.getPeriodButtonLabel()"/>
+                                    </button>
+                                    <ul class="dropdown-menu shadow-lg border-0 mt-2 p-2" style="min-width: 200px; border-radius: 12px;">
+                                        <t t-foreach="Object.keys(periods)" t-as="p" t-key="p">
+                                            <li>
+                                                <a class="dropdown-item rounded-pill mb-1 d-flex align-items-center gap-2" 
+                                                   href="#" 
+                                                   t-att-class="state.period === p ? 'active bg-purple text-white' : 'text-dark'"
+                                                   t-on-click="() => this.changePeriod(p)">
+                                                    <i t-attf-class="fa fa-circle x-small opacity-50 {{state.period === p ? 'text-white' : 'text-muted'}}" style="font-size: 8px;"></i>
+                                                    <t t-esc="periods[p]"/>
+                                                </a>
+                                            </li>
+                                        </t>
+                                        <div class="dropdown-divider mx-2"></div>
+                                        <li class="px-3 pt-2 pb-1 text-muted x-small font-italic border-top mt-2">
+                                            <t t-esc="new Date().toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'})"/>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <t t-if="state.period === 'custom'">
+                                    <input type="date"
+                                        class="form-control"
+                                        t-model="state.date_start"/>
+                                    <input type="date"
+                                        class="form-control"
+                                        t-model="state.date_end"/>
+                                    <button class="btn btn-outline-purple" t-on-click="() => this.applyCustomRange()">Appliquer</button>
+                                    <t t-if="state.date_start and state.date_end">
+                                        <span class="small text-muted">
+                                            <t t-esc="this.formatDateForDisplay(state.date_start)"/> - <t t-esc="this.formatDateForDisplay(state.date_end)"/>
+                                        </span>
+                                    </t>
+                                </t>
+
+                                <!-- Radiologist filter — Commissions only -->
+                                <t t-if="state.activeView === 'commissions'">
+                                    <div class="dropdown">
+                                        <button class="btn btn-outline-purple dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                                            <i class="fa fa-user-md"/>
+                                            <span t-esc="state.radiologist_id ? (state.filterOptions.radiologists.find(d => d.id === state.radiologist_id) || {}).name || '...' : 'Tous les radiologues'"/>
+                                        </button>
+                                        <ul class="dropdown-menu shadow-lg border-0 mt-2 p-2" style="min-width: 200px; border-radius: 12px; max-height: 400px; overflow-y: auto;">
+                                            <li><a class="dropdown-item rounded-pill mb-1" href="#" t-on-click="() => this.changeRadiologist(null)" t-att-class="!state.radiologist_id ? 'active bg-purple text-white' : ''">Tous les radiologues</a></li>
+                                            <t t-foreach="state.filterOptions.radiologists" t-as="doc" t-key="doc.id">
+                                                <li>
+                                                    <a class="dropdown-item rounded-pill mb-1" href="#"
+                                                       t-att-class="state.radiologist_id === doc.id ? 'active bg-purple text-white' : ''"
+                                                       t-on-click="() => this.changeRadiologist(doc.id)">
+                                                        <t t-esc="doc.name"/>
+                                                    </a>
+                                                </li>
+                                            </t>
+                                        </ul>
+                                    </div>
+                                </t>
+
+                                <!-- Prescripteur filter — All views -->
+                                <div class="dropdown">
+                                    <button class="btn btn-outline-purple dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                                        <i class="fa fa-user"/>
+                                        <span t-esc="state.referring_doctor_id ? (state.filterOptions.referrers.find(d => d.id === state.referring_doctor_id) || {}).name || '...' : 'Prescripteur'"/>
+                                    </button>
+                                    <ul class="dropdown-menu shadow-lg border-0 mt-2 p-2" style="min-width: 200px; border-radius: 12px; max-height: 400px; overflow-y: auto;">
+                                        <li><a class="dropdown-item rounded-pill mb-1" href="#" t-on-click="() => this.changeReferrer(null)" t-att-class="!state.referring_doctor_id ? 'active bg-purple text-white' : ''">Tous les prescripteurs</a></li>
+                                        <t t-foreach="state.filterOptions.referrers" t-as="doc" t-key="doc.id">
+                                            <li>
+                                                <a class="dropdown-item rounded-pill mb-1" href="#"
+                                                   t-att-class="state.referring_doctor_id === doc.id ? 'active bg-purple text-white' : ''"
+                                                   t-on-click="() => this.changeReferrer(doc.id)">
+                                                    <t t-esc="doc.name"/>
+                                                </a>
+                                            </li>
+                                        </t>
+                                    </ul>
+                                </div>
+
+                                <!-- Modality Filter -->
+                                <div class="dropdown">
+                                    <button class="btn btn-outline-purple dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                                        <i class="fa fa-stethoscope"/>
+                                        <span t-esc="state.modality_id ? (state.filterOptions.modalities.find(m => m.id === state.modality_id) || {}).name || '...' : 'Toutes modalités'"/>
+                                    </button>
+                                    <ul class="dropdown-menu shadow-lg border-0 mt-2 p-2" style="min-width: 200px; border-radius: 12px;">
+                                        <li><a class="dropdown-item rounded-pill mb-1" href="#" t-on-click="() => this.changeModality(null)" t-att-class="!state.modality_id ? 'active bg-purple text-white' : ''">Toutes modalités</a></li>
+                                        <t t-foreach="state.filterOptions.modalities" t-as="mod" t-key="mod.id">
+                                            <li>
+                                                <a class="dropdown-item rounded-pill mb-1" href="#" 
+                                                   t-att-class="state.modality_id === mod.id ? 'active bg-purple text-white' : ''"
+                                                   t-on-click="() => this.changeModality(mod.id)">
+                                                    <t t-esc="mod.name"/>
+                                                </a>
+                                            </li>
+                                        </t>
+                                    </ul>
+                                </div>
+
+
+                                <button t-if="state.activeView === 'commissions'" 
+                                        class="btn btn-outline-purple" 
+                                        t-on-click="toggleCommissionDetails" 
+                                        t-att-title="state.showCommissionDetails ? 'Masquer les commissions' : 'Afficher les commissions'">
+                                    <i t-attf-class="fa {{state.showCommissionDetails ? 'fa-eye' : 'fa-eye-slash'}}"></i>
+                                </button>
+                                <button t-if="state.activeView === 'overview'"
+                                        class="btn btn-outline-purple"
+                                        t-on-click="() => this.printOverview()"
+                                        title="Imprimer le rapport PDF">
+                                    <i class="fa fa-print"></i>
+                                </button>
+                                <button class="btn btn-outline-secondary" t-on-click="() => this._fetchData()"><i class="fa fa-refresh"></i></button>
+                            </div>
+
+                        </div>
+
+                        <!-- Overview View -->
+                        <t t-if="state.activeView === 'overview'">
+                            <div class="row g-4 mb-4">
+                                <t t-foreach="state.data.overview.kpis" t-as="kpi" t-key="kpi.label">
+                                    <div class="col-6 col-md-4 kpi-col-sm">
+                                        <div t-attf-class="kpi {{kpi.color}} h-100" t-on-click="() => this.onKpiClick(kpi)" style="cursor: pointer;">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <div class="kpi-ico">
+                                                    <i t-attf-class="fa {{kpi.icon}}"></i>
+                                                </div>
+                                                <div t-if="kpi.trend" t-attf-class="kpi-delta {{kpi.trend.includes('+') ? 'up' : 'down'}}">
+                                                    <i t-attf-class="fa {{kpi.trend.includes('+') ? 'fa-arrow-up' : 'fa-arrow-down'}}"></i>
+                                                    <t t-esc="kpi.trend"/>
+                                                </div>
+                                            </div>
+                                            <div class="kpi-val">
+                                                <t t-esc="kpi.value.toLocaleString()"/> <span class="small opacity-75"><t t-esc="kpi.currency"/></span>
+                                            </div>
+                                            <div class="kpi-lbl text-uppercase fw-bold"><t t-esc="kpi.label"/></div>
+                                            <t t-if="kpi.suffix">
+                                                <div t-attf-class="x-small fw-bold mt-2 text-{{kpi.color}}"><t t-esc="kpi.suffix"/></div>
+                                            </t>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+
+                            <div class="row g-4 mb-4">
+                                <div class="col-md-12">
+                                    <div class="tc">
+                                        <div class="tc-hd">
+                                            <div class="kpi-ico m-0" style="width:24px; height:24px; font-size: 12px; background: #f7f2f6; color: #714b67;">
+                                                <i class="fa fa-line-chart"/>
+                                            </div>
+                                            <div class="tc-ttl text-uppercase">Évolution du Chiffre d'Affaires</div>
+                                        </div>
+                                        <div class="p-4 bg-white chart-container-md" style="height: 350px;">
+                                            <canvas t-ref="caEvolution"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-4">
+                                <div class="col-md-9">
+                                    <div class="tc">
+                                        <div class="tc-hd">
+                                            <div class="kpi-ico m-0" style="width:24px; height:24px; font-size: 11px; background: #e3f4f5; color: #017e84;">
+                                                <i class="fa fa-list-alt"></i>
+                                            </div>
+                                            <div class="tc-ttl text-uppercase">Répartition par modalité</div>
+                                        </div>
+                                        <div class="p-0 bg-white table-responsive-wrapper">
+                                            <table class="table table-hover align-middle m-0">
+                                                <thead class="bg-light">
+                                                    <tr>
+                                                        <th class="ps-4 border-0 small text-muted text-uppercase">Modalité</th>
+                                                        <th class="border-0 small text-muted text-uppercase text-end">CA Généré</th>
+                                                        <th class="border-0 small text-muted text-uppercase text-center">Part CA</th>
+                                                        <th class="pe-4 border-0 small text-muted text-uppercase text-center">Nb Examens</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <t t-foreach="state.data.overview.modality_data" t-as="m" t-key="m.name">
+                                                        <tr>
+                                                            <td class="ps-4 fw-bold"><i class="fa fa-circle me-3" t-att-style="'color:' + m.color + '; font-size: 8px;'"></i> <t t-esc="m.name"/></td>
+                                                            <td class="text-end fw-bold"><t t-esc="m.ca.toLocaleString()"/> <span class="x-small opacity-50">DH</span></td>
+                                                            <td>
+                                                                <div class="d-flex align-items-center justify-content-center gap-2">
+                                                                    <div class="progress" style="height: 6px; width: 80px;">
+                                                                        <div class="progress-bar" role="progressbar" t-att-style="'width:' + m.part + '%; background-color:' + m.color"></div>
+                                                                    </div>
+                                                                    <span class="x-small fw-bold"><t t-esc="m.part"/>%</span>
+                                                                </div>
+                                                            </td>
+                                                            <td class="pe-4 text-center font-monospace"><t t-esc="m.exams"/></td>
+                                                        </tr>
+                                                    </t>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="tc">
+                                        <div class="tc-hd text-uppercase tc-ttl">Volume par modalité</div>
+                                        <div class="p-4 bg-white d-flex align-items-center justify-content-center chart-container-md" style="height: 340px;">
+                                            <canvas t-ref="modalityChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!-- Commissions View -->
+                        <t t-if="state.activeView === 'commissions'">
+                            <div class="row g-2 mb-4 text-center">
+                                <t t-foreach="state.data.commissions.kpis" t-as="kpi" t-key="kpi.label">
+                                    <div class="col perf-kpi-col">
+                                        <div class="card border-0 shadow-sm p-3 h-100" t-attf-style="border-top: 4px solid var(--{{kpi.color}}, #714B67) !important; cursor: pointer;" t-on-click="() => this.onKpiClick(kpi)">
+                                            <div class="fs-3 fw-bold" t-attf-style="color: var(--{{kpi.color}}, #714B67);"><t t-esc="kpi.value.toLocaleString()"/> <t t-if="kpi.currency"><span class="fs-6 fw-normal text-muted"><t t-esc="kpi.currency"/></span></t><t t-if="kpi.suffix"><span class="fs-6 fw-normal text-muted"><t t-esc="kpi.suffix"/></span></t></div>
+                                            <div class="text-muted x-small fw-bold text-uppercase mt-1"><t t-esc="kpi.label"/></div>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+
+                            <div class="row g-4 mb-4">
+                                <div class="col-md-12">
+                                    <div class="tc border-success-subtle shadow-sm" style="border-top: 3px solid #28A745 !important;">
+                                        <div class="tc-hd d-flex align-items-center bg-white border-bottom py-3">
+                                            <div class="kpi-ico m-0 me-3" style="width:24px; height:24px; font-size: 11px; background: #f6fffa; color: #28A745;">
+                                                <i class="fa fa-money"></i>
+                                            </div>
+                                            <div class="tc-ttl text-uppercase fw-bold" style="color: #1e1631;">Règlements par Radiologue</div>
+                                            <div class="ms-auto d-flex gap-2">
+                                                <button class="btn btn-sm btn-outline-secondary rounded-pill" t-on-click="() => this.onViewHistory('cash')">
+                                                    <i class="fa fa-history me-1"></i> Historique Caisse
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-secondary rounded-pill" t-on-click="() => this.onViewHistory('bank')">
+                                                    <i class="fa fa-history me-1"></i> Historique Banque
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="p-0 bg-white table-responsive">
+                                            <table class="table table-hover align-middle m-0">
+                                                <thead class="bg-light-subtle">
+                                                    <tr>
+                                                        <th class="ps-4 border-0 small text-muted text-uppercase py-3">Radiologue</th>
+                                                        <th class="border-0 small text-muted text-uppercase text-end">odooextra_sales_mdck_commission Net</th>
+                                                        <th class="border-0 small text-muted text-uppercase text-end">Acomptes Versés</th>
+                                                        <th class="border-0 small text-muted text-uppercase text-end fw-bold" style="color: #28A745;">Solde à Régler</th>
+                                                        <th class="pe-4 border-0 small text-muted text-uppercase text-center" style="width: 150px;">Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <t t-foreach="state.data.commissions.radiologist_summary" t-as="rad" t-key="rad.id">
+                                                        <tr class="border-bottom-subtle">
+                                                            <td class="ps-4 py-3">
+                                                                <div class="d-flex align-items-center gap-3">
+                                                                    <div class="avatar-circle rounded-circle bg-purple-light text-purple d-flex align-items-center justify-content-center fw-bold" style="width: 32px; height: 32px; font-size: 12px;">
+                                                                        <t t-esc="rad.name.substring(0,2).toUpperCase()"/>
+                                                                    </div>
+                                                                    <span class="fw-bold text-dark"><t t-esc="rad.name"/></span>
+                                                                </div>
+                                                            </td>
+                                                            <td class="text-end fw-bold"><t t-esc="rad.comm_net.toLocaleString()"/> <small class="text-muted">DH</small></td>
+                                                            <td class="text-end text-danger fw-bold">-<t t-esc="rad.advance.toLocaleString()"/> <small>DH</small></td>
+                                                            <td class="text-end fw-bolder fs-5 text-success">
+                                                                <t t-esc="rad.solde.toLocaleString()"/> <small>DH</small>
+                                                            </td>
+                                                            <td class="pe-4 text-center">
+                                                                <button t-if="rad.solde > 0" class="btn btn-purple btn-sm rounded-pill px-3 shadow-sm transition-all hover-lift" t-on-click="() => this.onPayCommissions(rad.id, rad.solde)">
+                                                                    <i class="fa fa-credit-card me-1"></i> Payer
+                                                                </button>
+                                                                <span t-else="" class="badge rounded-pill bg-soft-success text-success px-3 py-2 border border-success-subtle">
+                                                                    <i class="fa fa-check me-1"></i> À jour
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                    </t>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-4">
+                                <div class="col-md-12">
+                                    <div class="tc">
+                                        <div class="tc-hd d-flex align-items-center">
+                                            <div class="d-flex align-items-center">
+                                                <div class="kpi-ico m-0 me-3" style="width:24px; height:24px; font-size: 11px; background: #fdf2f2; color: #c92a2a;">
+                                                    <i class="fa fa-list"></i>
+                                                </div>
+                                                <div class="tc-ttl text-uppercase">Détail de la Production par modalité</div>
+                                                <button class="btn btn-sm btn-link p-0 ms-2 text-muted" t-on-click="toggleCommissionDetails" title="Afficher/Masquer les détails">
+                                                    <i t-attf-class="fa #{state.showCommissionDetails ? 'fa-eye-slash' : 'fa-eye'}"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-link p-0 ms-3 text-primary" t-on-click="printCommissions" title="Imprimer le rapport">
+                                                    <i class="fa fa-print"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="p-0 bg-white table-responsive-wrapper">
+                                            <table class="table table-hover align-middle m-0 table-commissions" style="font-size: 13px;">
+                                                <thead class="bg-light">
+                                                    <tr>
+                                                        <th class="ps-4 border-0 small text-muted text-uppercase py-3">Modalité / Médecin</th>
+                                                        <th class="border-0 small text-muted text-uppercase text-center">Examens</th>
+                                                        <th class="border-0 small text-muted text-uppercase text-end">Chiffre d'Affaire</th>
+                                                        <t t-if="state.showCommissionDetails">
+                                                            <th class="border-0 small text-muted text-uppercase text-end">CA Mutu</th>
+                                                            <th class="border-0 small text-muted text-uppercase text-end">CA Privé</th>
+                                                            <th class="border-0 small text-muted text-uppercase text-center">Taux (%)</th>
+                                                        </t>
+                                                        <th class="border-0 small text-muted text-uppercase text-end text-purple" style="background: #f8f7ff;">Comm. Brut</th>
+                                                        <th class="border-0 small text-muted text-uppercase text-end text-danger" style="background: #fff5f5;">R.A.S</th>
+                                                        <th class="pe-4 border-0 small text-muted text-uppercase text-end text-primary fw-bold" style="background: #f0f7ff;">Comm. Net</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <t t-if="!state.data.commissions.rows.length">
+                                                        <tr>
+                                                            <td t-att-colspan="state.showCommissionDetails ? 11 : 8" class="text-center py-5 text-muted">
+                                                                Aucune donnée de odooextra_sales_mdck_commission pour les filtres sélectionnés.
+                                                            </td>
+                                                        </tr>
+                                                    </t>
+                                                    <t t-foreach="state.data.commissions.rows" t-as="row" t-key="row.is_modality ? row.modality_key : 'rad_' + row.modality_key + '_' + row.id">
+                                                        <tr t-att-class="row.is_modality ? 'tr-modality bg-white' : 'tr-radiologist bg-light-subtle'">
+                                                            <td t-att-class="row.is_modality ? 'ps-4 td-modality fw-bold text-purple' : 'td-radiologist-name ps-5 text-muted'">
+                                                                <t t-if="row.is_modality"><i class="fa fa-stethoscope me-2 opacity-50"/> <t t-esc="row.label"/></t>
+                                                                <t t-else=""><i class="fa fa-user-md me-2 opacity-50"/> <t t-esc="row.name"/></t>
+                                                            </td>
+                                                            <td class="text-center font-monospace"><t t-esc="row.exams"/></td>
+                                                            <td class="text-end fw-bold text-dark"><t t-esc="row.ca.toLocaleString()"/> <small class="opacity-50">DH</small></td>
+                                                            
+                                                            <t t-if="state.showCommissionDetails">
+                                                                <td class="text-end text-muted small"><t t-esc="(row.mutu || 0).toLocaleString()"/></td>
+                                                                <td class="text-end text-muted small"><t t-esc="(row.prive || 0).toLocaleString()"/></td>
+                                                                <td class="text-center text-muted small"><t t-esc="(row.rate || 0).toLocaleString()"/>%</td>
+                                                            </t>
+                                                            
+                                                            <td class="text-end fw-bold text-purple" style="background: #f8f7ff;"><t t-esc="row.comm_gross.toLocaleString()"/></td>
+                                                            <td class="text-end text-danger" style="background: #fff5f5;">
+                                                                <t t-if="row.comm_ras > 0">-<t t-esc="row.comm_ras.toLocaleString()"/></t>
+                                                                <t t-else=""><span class="opacity-25">0</span></t>
+                                                            </td>
+                                                            <td class="pe-4 text-end fw-bold text-primary" style="background: #f0f7ff;"><t t-esc="row.comm_net.toLocaleString()"/></td>
+                                                        </tr>
+                                                    </t>
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr class="table-light border-top border-2">
+                                                        <td class="ps-4 fw-bold py-3 text-uppercase">Totaux Période</td>
+                                                        <td class="text-center fw-bold"><t t-esc="state.data.commissions.totals.exams"/></td>
+                                                        <td class="text-end fw-bold text-dark"><t t-esc="state.data.commissions.totals.ca.toLocaleString()"/> DH</td>
+                                                        <t t-if="state.showCommissionDetails">
+                                                            <td colspan="3"></td>
+                                                        </t>
+                                                        <td class="text-end fw-bold text-purple" style="background: #f8f7ff;"><t t-esc="state.data.commissions.totals.comm_gross.toLocaleString()"/> DH</td>
+                                                        <td class="text-end fw-bold text-danger" style="background: #fff5f5;">-<t t-esc="state.data.commissions.totals.comm_ras.toLocaleString()"/> DH</td>
+                                                        <td class="pe-4 text-end fw-bold text-primary" style="background: #f0f7ff;"><t t-esc="state.data.commissions.totals.comm_net.toLocaleString()"/> DH</td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </t>
+
+                        <!-- Night Shifts View -->
+                        <t t-if="state.activeView === 'gardes'">
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                                        <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                                            <h5 class="m-0 fw-bold text-dark">Récapitulatif des Gardes</h5>
+                                            <div class="d-flex gap-2">
+                                                 <button class="btn btn-sm btn-purple rounded-pill px-3 shadow-sm" t-on-click="onAddGarde">
+                                                    <i class="fa fa-plus me-1"></i> Ajouter une Garde
+                                                </button>
+                                                 <button class="btn btn-sm btn-outline-purple rounded-pill" t-on-click="toggleGardeDetails">
+                                                    <i t-attf-class="fa #{state.showGardeDetails ? 'fa-minus' : 'fa-plus'} me-1"></i>
+                                                    <t t-if="state.showGardeDetails">Masquer détails</t>
+                                                    <t t-else="">Afficher détails</t>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="card-body p-0">
+                                            <div class="table-responsive">
+                                                <table class="table table-hover align-middle mb-0">
+                                                    <thead class="bg-light">
+                                                        <tr>
+                                                            <th class="ps-4 py-3 text-muted fw-semibold">PERSONNEL</th>
+                                                            <th class="text-center text-muted fw-semibold">NB GARDES</th>
+                                                            <th class="text-end text-muted fw-semibold">TOTAL BRUT</th>
+                                                            <th class="text-end text-muted fw-semibold">ACOMPTES</th>
+                                                            <th class="text-end text-muted fw-semibold">SOLDE NET</th>
+                                                            <th class="pe-4 text-center text-muted fw-semibold" style="width: 120px;">ACTION</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <t t-foreach="state.data.night_shifts.rows" t-as="row" t-key="row.id">
+                                                                <tr class="align-middle border-bottom-subtle">
+                                                                    <td class="ps-4 py-3">
+                                                                        <div class="d-flex align-items-center gap-3">
+                                                                            <div t-attf-class="avatar-circle rounded-circle bg-purple-light text-purple d-flex align-items-center justify-content-center shadow-sm" 
+                                                                                 style="width: 40px; height: 40px; font-weight: 600; font-size: 14px;">
+                                                                                <t t-esc="row.name.substring(0,2).toUpperCase()"/>
+                                                                            </div>
+                                                                            <div>
+                                                                                <div class="fw-bold text-dark"><t t-esc="row.name"/></div>
+                                                                                <div class="text-muted small">ID: <t t-esc="row.id"/></div>
+                                                                            </div>
+                                                                        </div>
+                                                                    <!-- Details Row (Conditional) -->
+                                                                        <div t-if="state.showGardeDetails" class="mt-3 ps-5">
+                                                                            <t t-foreach="row.details" t-as="det" t-key="det_index">
+                                                                                <div class="d-flex justify-content-between align-items-center border-start border-2 ps-3 mb-2 py-1 bg-light rounded-end" style="max-width: 350px;">
+                                                                                    <span class="text-muted small"><t t-esc="det.date"/> <i class="fa fa-caret-right mx-1 opacity-25"></i> <t t-esc="det.type"/></span>
+                                                                                    <span class="fw-bold text-purple px-2"><t t-esc="det.amount.toLocaleString()"/> <small>DH</small></span>
+                                                                                </div>
+                                                                            </t>
+                                                                        </div>
+                                                                    </td>
+                                                                    <td class="text-center">
+                                                                        <span class="badge rounded-pill bg-light text-dark px-3 py-2 border shadow-sm font-monospace" style="font-size: 0.9rem;">
+                                                                            <t t-esc="row.count"/>
+                                                                        </span>
+                                                                    </td>
+                                                                    <td class="text-end fw-bold text-dark">
+                                                                        <t t-esc="row.total_brut.toLocaleString()"/> <span class="x-small opacity-50 ms-1">DH</span>
+                                                                    </td>
+                                                                    <td class="text-end">
+                                                                        <span t-attf-class="fw-bold #{row.advances > 0 ? 'text-danger' : 'text-muted'}">
+                                                                            <t t-if="row.advances > 0">-</t><t t-esc="row.advances.toLocaleString()"/>
+                                                                        </span>
+                                                                        <span class="x-small opacity-50 ms-1">DH</span>
+                                                                    </td>
+                                                                    <td class="text-end">
+                                                                        <div t-attf-class="fw-bolder fs-5 #{row.net > 0 ? 'text-success' : 'text-muted'}" style="letter-spacing: -0.5px;">
+                                                                            <t t-esc="row.net.toLocaleString()"/> <span class="fs-6 opacity-75 ms-1">DH</span>
+                                                                        </div>
+                                                                    </td>
+                                                                    <td class="pe-4 text-center">
+                                                                        <button t-if="row.net > 0" 
+                                                                                class="btn btn-purple rounded-pill px-4 py-2 shadow-sm d-inline-flex align-items-center justify-content-center transition-all hover-lift" 
+                                                                                t-on-click="() => this.onPayGardes(row.id, row.net)"
+                                                                                style="width: 100px;">
+                                                                            <i class="fa fa-credit-card me-2"></i> Payer
+                                                                        </button>
+                                                                        <span t-else="" class="badge rounded-pill bg-soft-success text-success border border-success-subtle px-3 py-2">
+                                                                            <i class="fa fa-check-circle me-1"></i> Payé
+                                                                        </span>
+                                                                    </td>
+                                                                </tr>
+                                                        </t>
+                                                    </tbody>
+                                                    <t t-if="state.data.night_shifts.totals">
+                                                        <tfoot class="bg-light border-top border-purple-light">
+                                                            <tr class="fw-bold">
+                                                                <td class="ps-4 py-3">TOTAL GÉNÉRAL</td>
+                                                                <td class="text-center"><t t-esc="state.data.night_shifts.totals.count"/></td>
+                                                                <td class="text-end"><t t-esc="state.data.night_shifts.totals.total_brut.toLocaleString()"/> DH</td>
+                                                                <td class="text-end text-danger">-<t t-esc="state.data.night_shifts.totals.advances.toLocaleString()"/> DH</td>
+                                                                <td class="text-end text-success" style="font-size: 1.1rem;"><t t-esc="state.data.night_shifts.totals.net.toLocaleString()"/> DH</td>
+                                                                <td class="pe-4"></td>
+                                                            </tr>
+                                                        </tfoot>
+                                                    </t>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+
+
+                        <!-- Prescripteurs View -->
+                        <t t-if="state.activeView === 'referrers'">
+                            <div t-if="state.data.referrer_pivot" class="referrer-pivot-view">
+
+                                <!-- Toggle Bar -->
+                                <div class="d-flex align-items-center gap-2 mb-4">
+                                    <!-- Mode toggle: Acts vs Time -->
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-sm"
+                                            t-att-class="state.pivotMode === 'acts' ? 'btn-purple' : 'btn-outline-purple'"
+                                            t-on-click="() => this.setPivotMode('acts')">
+                                            <i class="fa fa-th me-1"/>Actes prescris
+                                        </button>
+                                        <button class="btn btn-sm"
+                                            t-att-class="state.pivotMode === 'time' ? 'btn-purple' : 'btn-outline-purple'"
+                                            t-on-click="() => this.setPivotMode('time')">
+                                            <i class="fa fa-calendar me-1"/>Évolution temporelle
+                                        </button>
+                                    </div>
+                                    <!-- Metric toggle: Exams vs CA -->
+                                    <t t-if="state.pivotMode === 'acts'">
+                                        <div class="btn-group ms-3" role="group">
+                                            <button class="btn btn-sm"
+                                                t-att-class="state.pivotMetric === 'exams' ? 'btn-teal' : 'btn-outline-secondary'"
+                                                t-on-click="() => this.setPivotMetric('exams')">
+                                                Nb Examens
+                                            </button>
+                                            <button class="btn btn-sm"
+                                                t-att-class="state.pivotMetric === 'ca' ? 'btn-teal' : 'btn-outline-secondary'"
+                                                t-on-click="() => this.setPivotMetric('ca')">
+                                                CA (DH)
+                                            </button>
+                                        </div>
+                                    </t>
+                                    <!-- Summary badge -->
+                                    <span class="ms-auto badge bg-purple-light text-purple px-3 py-2" style="font-size:0.8rem;">
+                                        <t t-if="state.pivotMode === 'acts'">
+                                            <t t-esc="state.data.referrer_pivot.acts.rows.length"/> prescripteurs
+                                            · <t t-esc="state.data.referrer_pivot.acts.grand_exams"/> examens
+                                            · <t t-esc="this.formatCa(state.data.referrer_pivot.acts.grand_ca)"/> DH
+                                        </t>
+                                        <t t-else="">
+                                            <t t-esc="state.data.referrer_pivot.time.rows.length"/> prescripteurs
+                                            · <t t-esc="state.data.referrer_pivot.time.grand_total"/> examens
+                                        </t>
+                                    </span>
+                                </div>
+
+                                <!-- ── TCD 1 : Prescripteurs x Actes ────────────────── -->
+                                <t t-if="state.pivotMode === 'acts'">
+                                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                                        <div class="card-header bg-white border-bottom px-4 py-3 d-flex align-items-center gap-2">
+                                            <i class="fa fa-table text-purple"/>
+                                            <span class="fw-bold text-uppercase small" style="color:#1e1631; letter-spacing:0.5px;">
+                                                Prescripteurs × Modalités
+                                            </span>
+                                        </div>
+                                        <div class="table-responsive">
+                                            <table class="table table-hover table-sm mb-0 pivot-table">
+                                                <thead>
+                                                    <tr class="pivot-header-row">
+                                                        <th class="pivot-sticky-col py-3 ps-4">Médecin Prescripteur</th>
+                                                        <t t-foreach="state.data.referrer_pivot.acts.columns" t-as="col" t-key="col.key">
+                                                            <th class="text-center py-3"><t t-esc="col.label"/></th>
+                                                        </t>
+                                                        <th class="text-center py-3 pivot-total-col">TOTAL</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <t t-foreach="state.data.referrer_pivot.acts.rows" t-as="row" t-key="row.id">
+                                                        <tr class="pivot-data-row">
+                                                            <td class="pivot-sticky-col ps-4 fw-semibold" style="color:#0e4d72;">
+                                                                <i class="fa fa-user-md me-2 opacity-50"/>
+                                                                <t t-esc="row.name"/>
+                                                            </td>
+                                                            <t t-foreach="row.cells" t-as="cell" t-key="cell_index">
+                                                                <td class="text-center">
+                                                                    <t t-if="state.pivotMetric === 'exams'">
+                                                                        <span t-att-class="cell.exams > 0 ? 'pivot-cell-active' : 'pivot-cell-empty'">
+                                                                            <t t-esc="cell.exams || ''"/>
+                                                                        </span>
+                                                                    </t>
+                                                                    <t t-else="">
+                                                                        <span t-att-class="cell.ca > 0 ? 'pivot-cell-active' : 'pivot-cell-empty'">
+                                                                            <t t-if="cell.ca > 0"><t t-esc="this.formatCa(cell.ca)"/></t>
+                                                                        </span>
+                                                                    </t>
+                                                                </td>
+                                                            </t>
+                                                            <td class="text-center fw-bold pivot-total-col">
+                                                                <t t-if="state.pivotMetric === 'exams'">
+                                                                    <t t-esc="row.total_exams"/>
+                                                                </t>
+                                                                <t t-else="">
+                                                                    <t t-esc="this.formatCa(row.total_ca)"/>
+                                                                </t>
+                                                            </td>
+                                                        </tr>
+                                                    </t>
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr class="pivot-footer-row">
+                                                        <td class="pivot-sticky-col ps-4 fw-bold text-uppercase small">Totaux</td>
+                                                        <t t-foreach="state.data.referrer_pivot.acts.col_totals" t-as="ct" t-key="ct_index">
+                                                            <td class="text-center fw-bold">
+                                                                <t t-if="state.pivotMetric === 'exams'">
+                                                                    <t t-esc="ct.exams"/>
+                                                                </t>
+                                                                <t t-else="">
+                                                                    <t t-esc="this.formatCa(ct.ca)"/>
+                                                                </t>
+                                                            </td>
+                                                        </t>
+                                                        <td class="text-center fw-bold pivot-total-col" style="color:#0d9488;">
+                                                            <t t-if="state.pivotMetric === 'exams'">
+                                                                <t t-esc="state.data.referrer_pivot.acts.grand_exams"/>
+                                                            </t>
+                                                            <t t-else="">
+                                                                <t t-esc="this.formatCa(state.data.referrer_pivot.acts.grand_ca)"/>
+                                                            </t>
+                                                        </td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </t>
+
+                                <!-- ── TCD 2 : Prescripteurs x Temps ────────────────── -->
+                                <t t-if="state.pivotMode === 'time'">
+                                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                                        <div class="card-header bg-white border-bottom px-4 py-3 d-flex align-items-center gap-2">
+                                            <i class="fa fa-calendar-check-o text-purple"/>
+                                            <span class="fw-bold text-uppercase small" style="color:#1e1631; letter-spacing:0.5px;">
+                                                Prescripteurs × Dates
+                                            </span>
+                                        </div>
+                                        <div class="table-responsive">
+                                            <table class="table table-hover table-sm mb-0 pivot-table">
+                                                <thead>
+                                                    <tr class="pivot-header-row">
+                                                        <th class="pivot-sticky-col py-3 ps-4">Médecin Prescripteur</th>
+                                                        <t t-foreach="state.data.referrer_pivot.time.columns" t-as="col" t-key="col.key">
+                                                            <th class="text-center py-3" style="min-width:60px;"><t t-esc="col.label"/></th>
+                                                        </t>
+                                                        <th class="text-center py-3 pivot-total-col">TOTAL</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <t t-foreach="state.data.referrer_pivot.time.rows" t-as="row" t-key="row.id">
+                                                        <tr class="pivot-data-row">
+                                                            <td class="pivot-sticky-col ps-4 fw-semibold" style="color:#0e4d72;">
+                                                                <i class="fa fa-user-md me-2 opacity-50"/>
+                                                                <t t-esc="row.name"/>
+                                                            </td>
+                                                            <t t-foreach="row.cells" t-as="count" t-key="count_index">
+                                                                <td class="text-center">
+                                                                    <span t-att-class="count > 0 ? 'pivot-cell-active' : 'pivot-cell-empty'">
+                                                                        <t t-esc="count || ''"/>
+                                                                    </span>
+                                                                </td>
+                                                            </t>
+                                                            <td class="text-center fw-bold pivot-total-col">
+                                                                <t t-esc="row.total"/>
+                                                            </td>
+                                                        </tr>
+                                                    </t>
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr class="pivot-footer-row">
+                                                        <td class="pivot-sticky-col ps-4 fw-bold text-uppercase small">Totaux</td>
+                                                        <t t-foreach="state.data.referrer_pivot.time.col_totals" t-as="ct" t-key="ct_index">
+                                                            <td class="text-center fw-bold"><t t-esc="ct"/></td>
+                                                        </t>
+                                                        <td class="text-center fw-bold pivot-total-col" style="color:#0d9488;">
+                                                            <t t-esc="state.data.referrer_pivot.time.grand_total"/>
+                                                        </td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </t>
+
+                                <!-- Empty state -->
+                                <t t-if="state.data.referrer_pivot.acts.rows.length === 0">
+                                    <div class="text-center py-5 text-muted">
+                                        <i class="fa fa-stethoscope fa-3x mb-3 opacity-25"/>
+                                        <p>Aucune prescription trouvée sur cette période.</p>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+
+                        <!-- Caisse View -->
+                        <t t-if="state.activeView === 'caisse'">
+                            <RadiologyCaisseDashboard />
+                        </t>
+                    </div>
+                </Layout>
+            </div>
+        </div>
+    </t>
+</templates>

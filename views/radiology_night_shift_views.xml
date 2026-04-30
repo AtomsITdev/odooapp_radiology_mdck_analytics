@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Configuration Views -->
+    <record id="radiology_night_shift_config_view_tree" model="ir.ui.view">
+        <field name="name">radiology.night.shift.config.view.tree</field>
+        <field name="model">radiology.night_shift.config</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="type"/>
+                <field name="modality" invisible="type != 'modality'" required="type == 'modality'"/>
+                <field name="label" invisible="type != 'custom'" required="type == 'custom'"/>
+                <field name="amount" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_radiology_night_shift_config" model="ir.actions.act_window">
+        <field name="name">Config. Gardes de Nuit</field>
+        <field name="res_model">radiology.night_shift.config</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Operation Views -->
+    <record id="radiology_night_shift_operation_view_tree" model="ir.ui.view">
+        <field name="name">radiology.night.shift.operation.view.tree</field>
+        <field name="model">radiology.night_shift.operation</field>
+        <field name="arch" type="xml">
+            <list string="Gardes de Nuit" multi_edit="1">
+                <field name="date"/>
+                <field name="personnel_id"/>
+                <field name="config_id"/>
+                <field name="amount" sum="Total Brut"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'confirmed' or state == 'paid'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="radiology_night_shift_operation_view_form" model="ir.ui.view">
+        <field name="name">radiology.night.shift.operation.view.form</field>
+        <field name="model">radiology.night_shift.operation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Confirmer" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_draft" string="Remettre en brouillon" type="object" invisible="state not in ('confirmed', 'paid')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,paid"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="personnel_id"/>
+                            <field name="config_id"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="amount"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="notes" placeholder="Observations..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_radiology_night_shift_operation" model="ir.actions.act_window">
+        <field name="name">Saisie des Gardes</field>
+        <field name="res_model">radiology.night_shift.operation</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Enregistrez une nouvelle garde de nuit.
+            </p>
+        </field>
+    </record>
+</odoo>

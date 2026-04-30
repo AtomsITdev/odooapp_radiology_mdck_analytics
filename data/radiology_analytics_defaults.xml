@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="radiology_analytics_settings_default" model="radiology.analytics.settings">
+        <field name="name">Configuration Statistiques</field>
+        <field name="referring_commission_percentage">0.0</field>
+        <field name="withholding_tax_percentage">30.0</field>
+    </record>
+
+    <record id="radiology_modality_config_irm" model="radiology.modality.config">
+        <field name="modality">IRM</field>
+        <field name="radiologist_commission_percentage">30.0</field>
+    </record>
+    <record id="radiology_modality_config_scanner" model="radiology.modality.config">
+        <field name="modality">SCANNER</field>
+        <field name="radiologist_commission_percentage">30.0</field>
+    </record>
+    <record id="radiology_modality_config_echographie" model="radiology.modality.config">
+        <field name="modality">ECHOGRAPHIE</field>
+        <field name="radiologist_commission_percentage">50.0</field>
+    </record>
+    <record id="radiology_modality_config_mammographie" model="radiology.modality.config">
+        <field name="modality">MAMMOGRAPHIE</field>
+        <field name="radiologist_commission_percentage">30.0</field>
+    </record>
+    <record id="radiology_modality_config_radio" model="radiology.modality.config">
+        <field name="modality">RADIO</field>
+        <field name="radiologist_commission_percentage">30.0</field>
+    </record>
+    <record id="radiology_modality_config_opacification" model="radiology.modality.config">
+        <field name="modality">OPACIFICATION</field>
+        <field name="radiologist_commission_percentage">30.0</field>
+    </record>
+</odoo>

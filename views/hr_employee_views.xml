@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_radiology_roles" model="ir.ui.view">
+        <field name="name">hr.employee.form.radiology.roles</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='coach_id']" position="after">
+                <field name="is_radiologue" />
+                <field name="is_referring_doctor" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

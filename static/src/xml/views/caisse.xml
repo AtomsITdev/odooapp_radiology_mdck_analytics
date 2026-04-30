@@ -1,0 +1,451 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="odooapp_radiology_mdck_analytics.CaisseDashboard" owl="1">
+        <div class="o_action_manager">
+            <div class="caisse-dashboard-container h-100 overflow-y-auto overflow-x-hidden bg-light pb-5">
+
+                <!-- Tab Switcher -->
+                <div class="d-flex px-4 pt-4 pb-0 border-bottom bg-white shadow-sm sticky-top" style="z-index: 100;">
+                    <div class="nav nav-tabs border-0 gap-1">
+                        <button class="nav-link border-0 fw-bold px-4 py-3 position-relative"
+                                t-att-class="state.active_tab === 'cash' ? 'active' : 'text-muted'"
+                                t-att-style="state.active_tab === 'cash' ? 'color: #1a5b6d !important;' : ''"
+                                t-on-click="() => this.switchTab('cash')"
+                                style="transition: all 0.3s ease;">
+                            <i class="fa fa-money me-2"/> CAISSE (ESPÈCES)
+                            <div t-if="state.active_tab === 'cash'" class="position-absolute bottom-0 start-0 w-100" style="height: 3px; background-color: #1a5b6d;"/>
+                        </button>
+                        <button class="nav-link border-0 fw-bold px-4 py-3 position-relative"
+                                t-att-class="state.active_tab === 'bank' ? 'active' : 'text-muted'"
+                                t-att-style="state.active_tab === 'bank' ? 'color: #13699b !important;' : ''"
+                                t-on-click="() => this.switchTab('bank')"
+                                style="transition: all 0.3s ease;">
+                            <i class="fa fa-university me-2"/> BANQUE
+                            <div t-if="state.active_tab === 'bank'" class="position-absolute bottom-0 start-0 w-100" style="height: 3px; background-color: #13699b;"/>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Header Row -->
+                <div class="d-flex justify-content-between align-items-center p-4 caisse-top-bar">
+                    <div>
+                        <h2 class="m-0 fw-bold" t-att-style="state.active_tab === 'cash' ? 'color: #1a5b6d;' : 'color: #13699b;'">
+                            <t t-if="state.active_tab === 'cash'">Gestion de la Caisse</t>
+                            <t t-else="">Gestion de la Banque</t>
+                        </h2>
+                        <span class="text-muted">
+                            <t t-if="state.active_tab === 'cash'">Suivi des espèces, dépôts et retraits manuels.</t>
+                            <t t-else="">Suivi des comptes bancaires et virements.</t>
+                             - Aujourd'hui, <t t-esc="state.today_formatted"/>
+                        </span>
+                    </div>
+                    <div class="d-flex gap-2 caisse-top-actions">
+                        <button class="btn btn-outline-primary d-flex align-items-center gap-2 rounded-3 px-3 shadow-sm" t-on-click="openConfig">
+                            <i class="fa fa-cog"/> Configuration
+                        </button>
+                        <!-- Transfer button: Caisse ↔ Banque -->
+                        <button class="btn btn-outline-secondary d-flex align-items-center gap-2 rounded-3 px-3 shadow-sm"
+                                t-on-click="openTransferDialog"
+                                title="Virement entre Caisse et Banque">
+                            <i class="fa fa-exchange"/> Virement
+                        </button>
+                        <button class="btn fw-bold d-flex align-items-center gap-2 rounded-3 px-3 shadow-sm text-white" t-on-click="createNewOperation"
+                                t-att-style="state.active_tab === 'cash' ? 'background-color: #f39c12; border-color: #f39c12;' : 'background-color: #13699b; border-color: #13699b;'">
+                            <i class="fa fa-plus"/> Nouvelle opération
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hero KPI Banner (color-coded by tab) -->
+                <div class="px-4 mb-4">
+                    <div class="hero-kpi-banner text-white rounded-3 p-4 d-flex justify-content-between align-items-center shadow-lg"
+                         t-att-style="state.active_tab === 'cash' ? 'background: linear-gradient(135deg, #1a5b6d 0%, #154654 100%);' : 'background: linear-gradient(135deg, #13699b 0%, #0d4f7a 100%);'">
+                        <div>
+                            <div class="text-uppercase small fw-bold mb-1 opacity-75" style="letter-spacing: 1.5px;">
+                                TOTAL <t t-esc="state.active_tab === 'cash' ? 'CAISSE' : 'BANQUE'"/> - ACTUEL
+                            </div>
+                            <div class="display-5 fw-bold mb-1">
+                                <t t-esc="formatCurrency(state.data.total_balance)"/> <span class="fs-5 opacity-50 fw-normal">DH</span>
+                            </div>
+                            <div class="small d-flex align-items-center gap-2 opacity-75">
+                                <span>Solde calculé (Comptabilité + Manuel)</span>
+                                <button class="btn btn-sm p-0 text-white-50 border-0 shadow-none" t-on-click="toggleAllHistory" title="Voir tout l'historique">
+                                    <i class="fa fa-clock-o ms-1"/> <t t-esc="state.filters.show_all ? 'Vue Quotidienne' : 'Historique complet'"/>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-5 text-end hero-stats-group">
+                            <div>
+                                <div class="text-uppercase small fw-bold mb-1 opacity-75" style="letter-spacing: 1px;">
+                                    <t t-esc="state.active_tab === 'cash' ? 'ESPÈCES' : 'COMPTES'"/>
+                                </div>
+                                <div class="fs-4 fw-bold"><t t-esc="formatCurrency(state.data.all_components.balance)"/> DH</div>
+                            </div>
+                            <div>
+                                <div class="text-uppercase small fw-bold mb-1 opacity-75" style="letter-spacing: 1px;">DÉPÔTS</div>
+                                <div class="fs-4 fw-bold text-white">+<t t-esc="formatCurrency(state.data.all_components.total_depots)"/> DH</div>
+                            </div>
+                            <div>
+                                <div class="text-uppercase small fw-bold mb-1 opacity-75" style="letter-spacing: 1px;">RETRAITS</div>
+                                <div class="fs-4 fw-bold text-white"><t t-esc="formatCurrency(state.data.all_components.total_retraits)"/> DH</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Summary Cards -->
+                <div class="row px-4 mb-4 g-3">
+                    <div class="col-md-4">
+                        <div class="card h-100 border-0 shadow-sm rounded-3">
+                            <div class="card-body p-4 d-flex justify-content-between flex-column">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div class="text-uppercase small fw-bold text-muted" style="letter-spacing: 1px;">OPÉRATIONS DU JOUR</div>
+                                    <div class="icon-shape rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background-color: #e6f3f7; color: #1a5b6d;">
+                                        <i class="fa fa-list-alt"/>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="fs-2 fw-bold text-dark"><t t-esc="state.data.daily_summary.ops_count"/></span> <span class="text-muted small">flux</span>
+                                </div>
+                                <div class="mt-2 small fw-bold" style="color: #1a5b6d;">
+                                    Total mouvements aujourd'hui
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 border-0 shadow-sm rounded-3">
+                            <div class="card-body p-4 d-flex justify-content-between flex-column">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div class="text-uppercase small fw-bold text-muted" style="letter-spacing: 1px;">TOTAL ENTRÉES</div>
+                                    <div class="icon-shape rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background-color: #e8f5e9; color: #2e7d32;">
+                                        <i class="fa fa-arrow-up"/>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="fs-2 fw-bold text-dark"><t t-esc="formatCurrency(state.data.daily_summary.total_deposits)"/></span> <span class="text-muted small">DH</span>
+                                </div>
+                                <div class="mt-2 text-success small fw-bold">
+                                    ↑ <t t-esc="state.data.daily_summary.nb_deposits"/> dépôts
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 border-0 shadow-sm rounded-3">
+                            <div class="card-body p-4 d-flex justify-content-between flex-column">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div class="text-uppercase small fw-bold text-muted" style="letter-spacing: 1px;">TOTAL SORTIES</div>
+                                    <div class="icon-shape rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background-color: #ffebee; color: #c62828;">
+                                        <i class="fa fa-arrow-down"/>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="fs-2 fw-bold text-dark"><t t-esc="formatCurrency(state.data.daily_summary.total_withdrawals)"/></span> <span class="text-muted small">DH</span>
+                                </div>
+                                <div class="mt-2 text-danger small fw-bold">
+                                    ↓ <t t-esc="state.data.daily_summary.nb_withdrawals"/> retraits
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Operations Table -->
+                <div class="px-4">
+                    <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+                        <div class="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center py-3">
+                            <div class="fw-bold text-dark d-flex align-items-center gap-2">
+                                <i class="fa fa-history text-muted"/> HISTORIQUE DES FLUX
+                            </div>
+                            <div class="text-muted small"><t t-esc="state.data.operations.length"/> entrées</div>
+                        </div>
+
+                        <!-- New Filters Bar -->
+                        <div class="card-body border-bottom bg-white p-3 d-flex flex-column gap-3 caisse-filter-bar">
+                            <div class="d-flex align-items-center flex-wrap gap-4">
+                                <!-- Period Selector (Quick Filters) -->
+                                <div class="d-flex align-items-center gap-3 filter-section">
+                                    <span class="text-uppercase small fw-bold text-muted" style="letter-spacing: 0.5px;">Période</span>
+                                    <div class="btn-group btn-group-sm rounded-2 overflow-hidden border shadow-sm bg-white">
+                                        <button class="btn px-3 py-1 fw-bold" t-att-class="state.filters.period === 'today' ? 'btn-primary text-white' : 'btn-white text-muted'" t-on-click="() => this.setPeriodFilter('today')">Aujourd'hui</button>
+                                        <button class="btn px-3 py-1 fw-bold" t-att-class="state.filters.period === 'yesterday' ? 'btn-primary text-white' : 'btn-white text-muted'" t-on-click="() => this.setPeriodFilter('yesterday')">Hier</button>
+                                        <button class="btn px-3 py-1 fw-bold" t-att-class="state.filters.period === 'this_week' ? 'btn-primary text-white' : 'btn-white text-muted'" t-on-click="() => this.setPeriodFilter('this_week')">Semaine</button>
+                                        <button class="btn px-3 py-1 fw-bold" t-att-class="state.filters.period === 'this_month' ? 'btn-primary text-white' : 'btn-white text-muted'" t-on-click="() => this.setPeriodFilter('this_month')">Mois</button>
+                                        <button class="btn px-3 py-1 fw-bold" t-att-class="state.filters.period === 'all' ? 'btn-primary text-white' : 'btn-white text-muted'" t-on-click="() => this.setPeriodFilter('all')">Tout</button>
+                                        <button class="btn px-3 py-1 fw-bold" t-att-class="state.filters.period === 'custom' ? 'btn-warning text-dark' : 'btn-white text-muted'" t-on-click="() => this.setPeriodFilter('custom')">Personnalisé</button>
+                                    </div>
+                                </div>
+
+                                <!-- Type Filter -->
+                                <div class="d-flex align-items-center gap-3 filter-section">
+                                    <span class="text-uppercase small fw-bold text-muted" style="letter-spacing: 0.5px;">Flux</span>
+                                    <div class="btn-group btn-group-sm rounded-2 overflow-hidden border shadow-sm bg-white">
+                                        <button class="btn px-3 py-1 fw-bold" t-att-class="state.filters.type === '' ? 'btn-secondary text-white' : 'btn-white text-muted'" t-on-click="() => this.setTypeFilter('')">Tous</button>
+                                        <button class="btn px-3 py-1 fw-bold" t-att-class="state.filters.type === 'deposit' ? 'btn-success text-white' : 'btn-white text-muted'" t-on-click="() => this.setTypeFilter('deposit')">Entrées</button>
+                                        <button class="btn px-3 py-1 fw-bold" t-att-class="state.filters.type === 'withdrawal' ? 'btn-danger text-white' : 'btn-white text-muted'" t-on-click="() => this.setTypeFilter('withdrawal')">Sorties</button>
+                                    </div>
+                                </div>
+
+                                <!-- Origin Filter -->
+                                <div class="d-flex align-items-center gap-3 filter-section">
+                                    <span class="text-uppercase small fw-bold text-muted" style="letter-spacing: 0.5px;">Origine</span>
+                                    <div class="btn-group btn-group-sm rounded-2 overflow-hidden border shadow-sm bg-white">
+                                        <button class="btn px-3 py-1 fw-bold" t-att-class="state.filters.origin === '' ? 'btn-secondary text-white' : 'btn-white text-muted'" t-on-click="() => this.setOriginFilter('')">Tous</button>
+                                        <button class="btn px-3 py-1 fw-bold" t-att-class="state.filters.origin === 'Facture' ? 'btn-primary text-white' : 'btn-white text-muted'" t-on-click="() => this.setOriginFilter('Facture')">Facture</button>
+                                        <button class="btn px-3 py-1 fw-bold" t-att-class="state.filters.origin === 'Manuel' ? 'btn-primary text-white' : 'btn-white text-muted'" t-on-click="() => this.setOriginFilter('Manuel')">Manuel</button>
+                                        <button class="btn px-3 py-1 fw-bold" t-att-class="state.filters.origin === 'Dépense' ? 'btn-primary text-white' : 'btn-white text-muted'" t-on-click="() => this.setOriginFilter('Dépense')">Dépense</button>
+                                    </div>
+                                </div>
+
+                                <!-- Reset -->
+                                <div class="ms-auto">
+                                    <button class="btn btn-sm btn-outline-secondary px-3 rounded-2 shadow-sm border fw-bold" t-on-click="resetFilters">
+                                        <i class="fa fa-undo me-1"/> Réinitialiser
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Custom Date Range Row (Conditional) -->
+                            <div t-if="state.filters.period === 'custom'" class="d-flex align-items-center gap-3 animate__animated animate__fadeIn">
+                                <span class="text-uppercase small fw-bold text-muted" style="letter-spacing: 0.5px;">Dates Personnalisées</span>
+                                <div class="d-flex align-items-center gap-2 bg-light p-1 rounded-2 border shadow-sm date-inputs-row">
+                                    <input type="date" class="form-control form-control-sm border-0 bg-transparent shadow-none" t-model="state.filters.date_from"/>
+                                    <i class="fa fa-long-arrow-right text-muted mx-1"/>
+                                    <input type="date" class="form-control form-control-sm border-0 bg-transparent shadow-none" t-model="state.filters.date_to"/>
+                                </div>
+                                <button class="btn btn-sm btn-primary fw-bold rounded-2 shadow-sm border-0 px-4" t-on-click="loadData"
+                                    t-att-style="state.active_tab === 'cash' ? 'background-color: #1a5b6d;' : 'background-color: #13699b;'">
+                                    Appliquer
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Table -->
+                        <div class="table-responsive-wrapper">
+                            <table class="table table-hover mb-0 align-middle">
+                                <thead class="table-light text-muted small">
+                                    <tr>
+                                        <th class="border-0 px-4 py-3 fw-bold text-uppercase">Montant</th>
+                                        <th t-if="state.active_tab === 'bank'" class="border-0 px-4 py-3 fw-bold text-uppercase text-danger">Frais (<t t-esc="state.data.bank_commission_rate"/>%)</th>
+                                        <th t-if="state.active_tab === 'bank'" class="border-0 px-4 py-3 fw-bold text-uppercase text-success">Net</th>
+                                        <th class="border-0 px-4 py-3 fw-bold text-uppercase">Statut</th>
+                                        <th class="border-0 px-4 py-3 fw-bold text-uppercase">Origine</th>
+                                        <th class="border-0 px-4 py-3 fw-bold text-uppercase text-nowrap">Date Facture</th>
+                                        <th class="border-0 px-4 py-3 fw-bold text-uppercase text-nowrap">Date Paiement</th>
+                                        <th class="border-0 px-4 py-3 fw-bold text-uppercase">Motif</th>
+                                        <th class="border-0 px-4 py-3 fw-bold text-uppercase text-center"><i class="fa fa-paperclip"/></th>
+                                        <th class="border-0 px-4 py-3 fw-bold text-uppercase text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="!state.data.operations.length">
+                                        <td colspan="8" class="text-center py-5">
+                                            <div class="text-muted d-flex flex-column align-items-center gap-2">
+                                                <i class="fa fa-search fs-1 opacity-25"/>
+                                                <span>Aucun mouvement trouvé pour cette période.</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr t-foreach="state.data.operations" t-as="op" t-key="op.id">
+                                        <td class="px-4 fw-bold" t-att-class="op.operation_type === 'deposit' ? 'text-success' : 'text-danger'">
+                                            <t t-esc="op.operation_type === 'deposit' ? '+' : '-'"/> <t t-esc="formatCurrency(op.amount)"/> DH
+                                        </td>
+                                        <td t-if="state.active_tab === 'bank'" class="px-4 text-danger small">
+                                            <t t-if="op.bank_fee > 0">-<t t-esc="formatCurrency(op.bank_fee)"/> DH</t>
+                                            <t t-else=""><span class="opacity-25">-</span></t>
+                                        </td>
+                                        <td t-if="state.active_tab === 'bank'" class="px-4 fw-bold text-success">
+                                            <t t-if="op.net_amount"><t t-esc="formatCurrency(op.net_amount)"/> DH</t>
+                                            <t t-else=""><t t-esc="formatCurrency(op.amount)"/> DH</t>
+                                        </td>
+                                        <td class="px-4">
+                                            <span class="badge rounded-pill px-3 py-2 fw-normal"
+                                                t-att-class="op.operation_type === 'deposit' ? 'text-success' : 'text-danger'"
+                                                t-att-style="op.operation_type === 'deposit' ? 'background-color: #e8f5e9;' : 'background-color: #ffebee;'">
+                                                <i class="fa me-1" t-att-class="op.operation_type === 'deposit' ? 'fa-level-up' : 'fa-level-down'"/>
+                                                <t t-esc="op.operation_type === 'deposit' ? 'Entrant' : 'Sortant'"/>
+                                            </span>
+                                        </td>
+                                        <td class="px-4">
+                                            <span class="badge bg-light text-dark border-0 fw-normal py-2 px-3 shadow-sm clickable-origin" 
+                                                  t-on-click="() => this.navigateToOrigin(op)"
+                                                  style="border-radius: 6px; cursor: pointer;">
+                                                <i t-attf-class="fa #{op.icon} me-1 text-muted"/> <t t-esc="op.origin"/>
+                                            </span>
+                                        </td>
+                                        <td class="px-4 text-muted small fw-bold text-nowrap"><t t-esc="op.invoice_date"/></td>
+                                        <td class="px-4 text-muted small fw-bold text-nowrap"><t t-esc="op.payment_date"/></td>
+                                        <!-- Removed old Agent column to save space -->
+                                        <td class="px-4">
+                                            <div class="d-flex flex-column">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <span class="text-dark small fw-bold text-uppercase"><t t-esc="op.motif_name"/></span>
+                                                    <span t-if="op.is_virement" class="badge rounded-pill bg-info text-dark opacity-75 small fw-normal" style="font-size: 0.65rem;">VIREMENT</span>
+                                                </div>
+                                                <span t-if="op.notes" class="text-muted small text-truncate d-block" style="max-width: 200px;" t-att-title="op.notes">
+                                                    <i class="fa fa-commenting-o me-1"/> <t t-esc="op.notes"/>
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 text-center">
+                                            <i t-if="op.has_attachments" class="fa fa-paperclip text-primary" title="Justificatif(s) disponible(s)"/>
+                                            <i t-else="" class="fa fa-paperclip opacity-25" title="Aucun justificatif"/>
+                                        </td>
+                                        <td class="px-4 text-end">
+                                            <div class="d-flex justify-content-end gap-1">
+                                                <button class="btn btn-sm btn-light text-primary border-0 rounded-circle shadow-sm" t-on-click="() => this.editOperation(op)" title="Détails/Modifier" style="width: 32px; height: 32px; padding: 0;">
+                                                    <i class="fa fa-pencil"/>
+                                                </button>
+                                                <button class="btn btn-sm btn-light text-danger border-0 rounded-circle shadow-sm" t-on-click="() => this.deleteOperation(op)" title="Supprimer" style="width: 32px; height: 32px; padding: 0;">
+                                                    <i class="fa fa-trash"/>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!--  Cash ↔ Bank Transfer Dialog                               -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <t t-name="odooapp_radiology_mdck_analytics.CashBankTransferDialog" owl="1">
+        <Dialog size="'md'" title="'Virement Caisse → Banque'">
+            <div class="virement-dialog-body">
+
+                <!-- Direction (fixed: Caisse → Banque) -->
+                <div class="virement-direction-box">
+                    <div class="direction-item direction-item--caisse">
+                        <i class="fa fa-money"/>
+                        <span>CAISSE</span>
+                    </div>
+                    <i class="fa fa-long-arrow-right direction-arrow"/>
+                    <div class="direction-item direction-item--bank">
+                        <i class="fa fa-university"/>
+                        <span>BANQUE</span>
+                    </div>
+                </div>
+
+                <!-- Motif and Employee Selection -->
+                <t t-if="props.virement_motifs and props.virement_motifs.length > 0">
+                    <!-- Motif -->
+                    <div class="mb-4">
+                        <label class="form-label text-uppercase small fw-bold text-muted" style="letter-spacing: 0.5px;">Motif du Virement</label>
+                        <select class="form-select shadow-sm" t-model="state.motifId">
+                            <t t-foreach="props.virement_motifs" t-as="m" t-key="m.id">
+                                <option t-att-value="m.id"><t t-esc="m.name"/></option>
+                            </t>
+                        </select>
+                    </div>
+
+                    <!-- Employé -->
+                    <div class="mb-4">
+                        <label class="form-label text-uppercase small fw-bold text-muted" style="letter-spacing: 0.5px;">Employé Responsable</label>
+                        <select class="form-select shadow-sm" t-model="state.employeeId">
+                            <option t-att-value="null">Utilisateur actuel</option>
+                            <t t-foreach="props.employees" t-as="e" t-key="e.id">
+                                <option t-att-value="e.id"><t t-esc="e.name"/></option>
+                            </t>
+                        </select>
+                    </div>
+                </t>
+                <!-- Warning if no virement motif configured -->
+                <div t-else="" class="alert alert-warning py-2 small mb-4 shadow-sm border-0">
+                    <i class="fa fa-warning me-1"/>
+                    Attention: Aucun motif de virement n'est configuré dans la Caisse. 
+                    Allez dans Configuration > Motifs pour en marquer un.
+                </div>
+
+                <!-- Date -->
+                <div class="mb-4">
+                    <label class="form-label text-uppercase small fw-bold text-muted" style="letter-spacing: 0.5px;">Date du Virement</label>
+                    <input type="date"
+                           class="form-control shadow-sm"
+                           t-model="state.date"/>
+                </div>
+
+                <!-- Amount -->
+                <div class="mb-4">
+                    <label class="form-label text-uppercase small fw-bold text-muted" style="letter-spacing: 0.5px;">Montant (DH)</label>
+                    <div class="input-group shadow-sm border-0">
+                        <span class="input-group-text bg-white border-end-0 fw-bold" style="color: #1a5b6d;">DH</span>
+                        <input type="number"
+                               class="form-control form-control-lg fw-bold text-end border-start-0 ps-0"
+                               placeholder="0.00"
+                               min="0.01"
+                               step="0.01"
+                               t-model="state.amount"
+                               style="font-size: 1.4rem; color: #1a5b6d;"/>
+                    </div>
+                </div>
+
+                <!-- Notes (optional) -->
+                <div class="mb-4">
+                    <label class="form-label text-uppercase small fw-bold text-muted" style="letter-spacing: 0.5px;">Note (optionnelle)</label>
+                    <input type="text"
+                           class="form-control shadow-sm"
+                           placeholder="Ex: Dépôt journalier..."
+                           t-model="state.notes"/>
+                </div>
+
+                <!-- Attachment upload -->
+                <div class="mb-4">
+                    <label class="form-label text-uppercase small fw-bold text-muted" style="letter-spacing: 0.5px;">
+                        <i class="fa fa-paperclip me-1"/> Pièce justificative
+                    </label>
+                    <label class="d-block" style="cursor: pointer; margin-bottom: 0;">
+                        <div t-att-class="state.attachmentName ? 'file-drop-zone file-drop-zone--selected' : 'file-drop-zone'">
+                            <t t-if="!state.attachmentName">
+                                <i class="fa fa-upload" style="font-size: 1.5rem; color: #6c757d; margin-bottom: 4px;"/>
+                                <div class="small fw-semibold text-muted">Cliquez pour sélectionner un fichier</div>
+                                <div class="text-muted" style="font-size: 0.72rem;">PDF, image, etc.</div>
+                            </t>
+                            <t t-else="">
+                                <i class="fa fa-check-circle" style="font-size: 1.5rem; color: #198754; margin-bottom: 4px;"/>
+                                <div class="small fw-bold text-truncate px-3" style="max-width: 100%; color: #212529;">
+                                    <t t-esc="state.attachmentName"/>
+                                </div>
+                                <div class="text-muted" style="font-size: 0.72rem;">Cliquez pour changer</div>
+                            </t>
+                        </div>
+                        <input type="file" style="display: none;" t-on-input="onFileChange"/>
+                    </label>
+                </div>
+
+                <!-- Error -->
+                <div t-if="state.error" class="alert alert-danger py-2 small mb-3 shadow-sm border-0">
+                    <i class="fa fa-exclamation-triangle me-1"/>
+                    <t t-esc="state.error"/>
+                </div>
+
+                <!-- Summary badge -->
+                <div t-if="state.amount" class="alert alert-info py-3 small mb-0 d-flex align-items-center gap-2 shadow-sm border-0" style="background-color: #eef7f9;">
+                    <i class="fa fa-info-circle text-info" style="font-size: 1.1rem;"/>
+                    <span class="text-dark">
+                        Caisse perd <strong><t t-esc="parsedAmount"/> DH</strong>
+                        — Banque gagne <strong><t t-esc="parsedAmount"/> DH</strong>
+                    </span>
+                </div>
+            </div>
+
+            <t t-set-slot="footer">
+                <button class="btn btn-light border fw-semibold px-4" t-on-click="props.close"
+                        t-att-disabled="state.loading">Annuler</button>
+                <button class="btn btn-primary fw-bold d-flex align-items-center gap-2 px-4 shadow-sm"
+                        t-on-click="confirm"
+                        t-att-disabled="state.loading or !state.amount"
+                        style="background-color: #1a5b6d; border-color: #1a5b6d;">
+                    <i t-att-class="state.loading ? 'fa fa-spinner fa-spin' : 'fa fa-exchange'"/>
+                    <t t-esc="state.loading ? 'Transfert...' : 'Confirmer le virement'"/>
+                </button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

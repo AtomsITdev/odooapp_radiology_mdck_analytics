@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_radiology_analytics_dashboard,radiology.analytics.dashboard,model_radiology_analytics_dashboard,base.group_user,1,1,1,1
+access_radiology_cash_expense,radiology.cash.expense,model_radiology_cash_expense,base.group_user,1,1,1,1
+access_radiology_cash_motif,radiology.cash.motif,model_radiology_cash_motif,base.group_user,1,1,1,1
+access_radiology_cash_operation,radiology.cash.operation,model_radiology_cash_operation,base.group_user,1,1,1,1
+access_radiology_modality_config,radiology.modality.config,model_radiology_modality_config,base.group_user,1,1,1,1
+access_radiology_analytics_settings,radiology.analytics.settings,model_radiology_analytics_settings,base.group_user,1,1,1,1
+access_radiology_bank_motif,radiology.bank.motif,model_radiology_bank_motif,base.group_user,1,1,1,1
+access_radiology_bank_operation,radiology.bank.operation,model_radiology_bank_operation,base.group_user,1,1,1,1
+access_radiology_commission_payment_wizard,radiology.odooextra_sales_mdck_commission.payment.wizard,model_radiology_commission_payment_wizard,base.group_user,1,1,1,1
+access_radiology_night_shift_config,radiology.night_shift.config,model_radiology_night_shift_config,base.group_user,1,1,1,1
+access_radiology_night_shift_operation,radiology.night_shift.operation,model_radiology_night_shift_operation,base.group_user,1,1,1,1

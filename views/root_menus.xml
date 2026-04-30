@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_radiology_analytics_root"
+        name="Statistiques"
+        web_icon="odooapp_radiology_mdck_analytics,static/description/icon.png"
+        sequence="10" />
+
+    <menuitem id="menu_radiology_commission_root"
+        name="Commissions"
+        parent="menu_radiology_analytics_root"
+        sequence="20" />
+</odoo>

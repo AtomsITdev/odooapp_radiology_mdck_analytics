@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_radiology_commission_payment_wizard_form" model="ir.ui.view">
+        <field name="name">radiology.odooextra_sales_mdck_commission.payment.wizard.form</field>
+        <field name="model">radiology.odooextra_sales_mdck_commission.payment.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Règlement">
+                <sheet>
+                    <div class="alert alert-info" role="alert" style="margin-bottom: 20px;" invisible="payment_category != 'odooextra_sales_mdck_commission'">
+                        Cette opération enregistrera un retrait dans la caisse ou la banque sélectionnée, 
+                        lié au radiologue pour le suivi des commissions.
+                    </div>
+                    <div class="alert alert-info" role="alert" style="margin-bottom: 20px;" invisible="payment_category != 'night_shift'">
+                        Cette opération enregistrera un retrait dans la caisse ou la banque sélectionnée, 
+                        pour le règlement des gardes de nuit du personnel.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="payment_category" invisible="1"/>
+                            <field name="radiologist_id"/>
+                            <field name="amount_total" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="amount_to_pay" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="payment_type" widget="radio"/>
+                            <field name="motif_id" 
+                                   invisible="payment_type != 'cash'" 
+                                   required="payment_type == 'cash'"/>
+                            <field name="bank_motif_id" 
+                                   invisible="payment_type != 'bank'" 
+                                   required="payment_type == 'bank'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="notes" placeholder="Ex: Règlement du mois de mars..."/>
+                        <field name="attachment_ids" widget="many2many_binary" string="Pièces Justificatives"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_confirm" string="Confirmer le paiement" type="object" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_radiology_commission_payment_wizard" model="ir.actions.act_window">
+        <field name="name">Règlement de commissions</field>
+        <field name="res_model">radiology.odooextra_sales_mdck_commission.payment.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

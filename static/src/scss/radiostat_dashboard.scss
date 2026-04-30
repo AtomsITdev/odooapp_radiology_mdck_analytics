@@ -1,0 +1,981 @@
+/* ═══════════════════════════════════════════
+   RadioStat Dashboard - Odoo 18 Integrated SCSS
+   ═══════════════════════════════════════════ */
+
+// Use Medical Brand Colors
+$blue-medical: #13699b; // Trust
+$teal-tech: #1cbed4; // Technology
+$plum-specialty: #714b67; // Specialized Care (Commissions)
+$mint-healing: #3fbca6; // Healing
+$amber-alert: #f39c12; // Balanced Warning
+$bg-light: #f8f9fa;
+
+.o_radiostat_dashboard {
+  height: 100%;
+  background-color: var(--o-view-background-color, #f4f3f8) !important;
+  color: var(--o-main-text-color, #212529) !important;
+  font-family: var(--o-font-family-base, "Inter", sans-serif) !important;
+  overflow-y: auto;
+
+  // Force Medical brand colors
+  --o-brand-primary: #13699b !important;
+  --o-enterprise-color: #13699b !important;
+
+  .content {
+    padding: 22px 26px;
+  }
+
+  // ─── KPI CARDS ───
+  .kpi {
+    background: var(--o-card-background-color, #ffffff);
+    border: 1px solid var(--o-border-color, #e4dff0);
+    border-radius: var(--o-border-radius-lg, 12px);
+    padding: 18px 20px;
+    box-shadow: 0 1px 4px rgba($blue-medical, 0.08); // Using SCSS rgba with Odoo var
+    position: relative;
+    overflow: hidden;
+    transition:
+      transform 0.18s,
+      box-shadow 0.18s;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba($blue-medical, 0.12);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    &.blue::after {
+      background-color: $blue-medical !important;
+    }
+    &.teal::after {
+      background-color: $teal-tech !important;
+    }
+    &.purple::after {
+      background-color: $plum-specialty !important;
+    }
+    &.success::after {
+      background-color: $mint-healing !important;
+    }
+    &.orange::after {
+      background-color: #e67e22 !important;
+    }
+
+    .kpi-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      margin-bottom: 12px;
+    }
+
+    &.blue .kpi-ico {
+      background: rgba($blue-medical, 0.08) !important;
+      color: $blue-medical !important;
+    }
+    &.teal .kpi-ico {
+      background: rgba($teal-tech, 0.08) !important;
+      color: $teal-tech !important;
+    }
+    &.purple .kpi-ico {
+      background: rgba($plum-specialty, 0.08) !important;
+      color: $plum-specialty !important;
+    }
+    &.success .kpi-ico {
+      background: rgba(63, 188, 166, 0.08) !important;
+      color: $mint-healing !important;
+    }
+    &.orange .kpi-ico {
+      background: rgba(230, 126, 34, 0.08) !important;
+      color: #e67e22 !important;
+    }
+
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 4px;
+      color: var(--o-brand-primary, $blue-medical);
+    }
+
+    .kpi-lbl {
+      font-size: 12px;
+      color: var(--o-main-color-muted, #7c7f89);
+    }
+
+    .kpi-delta {
+      margin-top: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 20px;
+
+      &.up {
+        color: #1e8c45;
+        background: rgba(30, 140, 69, 0.1);
+      }
+      &.down {
+        color: #c96a14;
+        background: rgba(201, 106, 20, 0.1);
+      }
+    }
+  }
+
+  // ─── TABLES & CONTAINERS ───
+  .tc {
+    background: var(--o-card-background-color, #ffffff);
+    border: 1px solid var(--o-border-color, #ede9f5);
+    border-radius: var(--o-border-radius-lg, 12px);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+
+    .tc-hd {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--o-border-color, #ede9f5);
+      background-color: var(--o-gray-100, #f8f9fa);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tc-ttl {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--o-gray-900, #1e1631);
+    }
+
+    .table {
+      margin-bottom: 0;
+      th {
+        background: transparent;
+        border-top: none;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--o-main-color-muted, #7c7f89);
+        padding: 12px 20px;
+      }
+      td {
+        padding: 12px 20px;
+        vertical-align: middle;
+        border-top: 1px solid var(--o-border-color, #f0f0f0);
+      }
+
+      // ─── HIERARCHICAL TABLE STYLES ───
+      tr.tr-modality {
+        background-color: rgba($blue-medical, 0.02);
+        td.td-modality {
+          color: $plum-specialty !important;
+          font-weight: 700;
+        }
+      }
+
+      tr.tr-radiologist {
+        td {
+          padding-top: 8px;
+          padding-bottom: 8px;
+          font-size: 12px;
+          color: #555;
+          border-top: 1px dashed #eee;
+        }
+        td.td-radiologist-name {
+          padding-left: 45px !important; // Indent
+          font-style: italic;
+          &::before {
+            content: "\f0da"; // FontAwesome caret
+            font-family: FontAwesome;
+            margin-right: 8px;
+            color: #bdc3c7;
+            font-size: 10px;
+          }
+        }
+      }
+    }
+  }
+
+  // ─── CAISSE LUXURY HEADER ───
+  .caisse-header {
+    background: $blue-medical !important;
+    color: white !important;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 12px 30px rgba($blue-medical, 0.2);
+    margin-bottom: 26px;
+
+    .label {
+      text-transform: uppercase;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      opacity: 0.85;
+    }
+
+    .amount {
+      font-size: 48px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    .icon-bg {
+      background: rgba(255, 255, 255, 0.15) !important;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: white !important;
+    }
+
+    .btn-action {
+      background: rgba(255, 255, 255, 0.15) !important;
+      color: white !important;
+      border: 1px solid rgba(255, 255, 255, 0.2) !important;
+      border-radius: 10px;
+      font-weight: 600;
+      backdrop-filter: blur(4px);
+      transition: all 0.2s;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.25) !important;
+      }
+    }
+  }
+
+  // ─── SIDEBAR & NAV ───
+  .o_dashboard_sidebar {
+    width: 240px;
+    background-color: var(--o-card-background-color, #ffffff);
+    border-right: 1px solid var(--o-border-color, #dee2e6);
+
+    .nav-link {
+      padding: 12px 20px;
+      color: var(--o-main-text-color, #212529);
+      border-radius: 0;
+      border-left: 4px solid transparent;
+      transition: all 0.2s;
+
+      &:hover {
+        background-color: var(--o-gray-100, #f8f9fa);
+      }
+
+      &.active {
+        background-color: rgba($blue-medical, 0.08);
+        border-left-color: $blue-medical;
+        color: $blue-medical !important;
+        font-weight: 700;
+      }
+    }
+  }
+}
+
+// ─── BUTTONS ───
+.btn-purple {
+  background-color: $blue-medical !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 10px;
+  padding: 8px 18px;
+  font-weight: 600;
+  transition: all 0.2s;
+
+  &:hover {
+    background-color: darken($blue-medical, 8%) !important;
+    box-shadow: 0 4px 12px rgba($blue-medical, 0.2);
+  }
+}
+
+.btn-outline-purple {
+  background-color: transparent !important;
+  border: 1px solid $blue-medical !important;
+  color: $blue-medical !important;
+  border-radius: 10px;
+  padding: 8px 18px;
+  font-weight: 600;
+
+  &:hover {
+    background-color: $blue-medical !important;
+    color: white !important;
+  }
+}
+
+// ─── UTILITIES ───
+.bg-blue {
+  background-color: $blue-medical !important;
+}
+.text-blue {
+  color: $blue-medical !important;
+}
+.bg-blue-light {
+  background-color: rgba($blue-medical, 0.1) !important;
+}
+
+.bg-teal {
+  background-color: $teal-tech !important;
+}
+.text-teal {
+  color: $teal-tech !important;
+}
+.bg-teal-light {
+  background-color: rgba($teal-tech, 0.1) !important;
+}
+
+.bg-purple {
+  background-color: $plum-specialty !important;
+}
+.text-purple {
+  color: $plum-specialty !important;
+}
+.bg-purple-light {
+  background-color: rgba($plum-specialty, 0.1) !important;
+}
+
+.bg-success {
+  background-color: $mint-healing !important;
+}
+.text-success {
+  color: $mint-healing !important;
+}
+.bg-success-light {
+  background-color: rgba(63, 188, 166, 0.1) !important;
+}
+
+.bg-warning {
+  background-color: $amber-alert !important;
+}
+.text-warning {
+  color: $amber-alert !important;
+}
+.bg-warning-light {
+  background-color: rgba(243, 156, 18, 0.1) !important;
+}
+
+.bg-danger {
+  background-color: #c92a2a !important;
+}
+.text-danger {
+  color: #c92a2a !important;
+}
+.bg-danger-light {
+  background-color: rgba(201, 42, 42, 0.1) !important;
+}
+
+.x-small {
+  font-size: 10px !important;
+}
+
+.font-monospace {
+  font-family: var(
+    --o-font-family-monospace,
+    "SFMono-Regular",
+    Menlo,
+    Monaco,
+    Consolas,
+    "Liberation Mono",
+    "Courier New",
+    monospace
+  ) !important;
+}
+
+// ─── Caisse filter bar — desktop defaults (≥768px) ───
+@media (min-width: 768px) {
+  .caisse-dashboard-container {
+    .caisse-filter-bar {
+      // Sections are horizontal rows on desktop
+      .filter-section {
+        flex-direction: row !important;
+        align-items: center !important;
+      }
+    }
+
+    // Date inputs fixed width on desktop
+    .date-inputs-row input[type="date"] {
+      width: 130px !important;
+      flex: none !important;
+    }
+  }
+}
+
+// ─── Virement Dialog ───────────────────────────────────
+.virement-dialog-body {
+  padding: 8px 4px;
+  width: 100%;
+
+  // Responsive: full-width on small phones
+  @media (max-width: 479.98px) {
+    max-width: 100%;
+    padding: 4px 0;
+  }
+
+  .virement-direction-box {
+    background: linear-gradient(135deg, #f0f9f4 0%, #e8f3f8 100%);
+    border: 1px solid #dee2e6;
+    padding: 1.5rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+
+    @media (max-width: 479.98px) {
+      padding: 1rem;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .direction-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+
+      i {
+        font-size: 1.5rem;
+      }
+
+      span {
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
+
+      &--caisse {
+        color: #1a5b6d;
+      }
+
+      &--bank {
+        color: #13699b;
+      }
+    }
+
+    .direction-arrow {
+      font-size: 1.5rem;
+      color: #adb5bd;
+    }
+  }
+}
+
+// Dialog footer adjustments
+.modal-footer {
+  @media (max-width: 479.98px) {
+    flex-direction: column-reverse !important;
+    gap: 8px !important;
+    .btn {
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 10px !important;
+    }
+  }
+}
+
+// File drop zone — styled click-to-upload area
+.file-drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 16px;
+  border: 2px dashed #ced4da;
+  border-radius: 12px;
+  background: #f8f9fa;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  text-align: center;
+
+  &:hover {
+    border-color: #1a5b6d;
+    background: #f0f8f9;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  }
+
+  &--selected {
+    border-color: #198754;
+    background: #f0fdf4;
+    border-style: solid;
+    box-shadow: none;
+    
+    &:hover {
+      background: #e8f9ed;
+      transform: none;
+    }
+  }
+
+  // Responsive: slightly compact on small phones
+  @media (max-width: 479.98px) {
+    padding: 16px 12px;
+  }
+}
+
+// x-small helper (smaller than Bootstrap .small)
+.x-small {
+  font-size: 0.72rem;
+}
+
+// ═══════════════════════════════════════════
+//   RESPONSIVE — Breakpoints
+//   xs  < 480px   very small phones
+//   sm  < 768px   phones (portrait)
+//   md  < 992px   tablets + landscape phones
+// ═══════════════════════════════════════════
+
+// ────────────────────────────────────────────
+//  SIDEBAR TOGGLE BUTTON
+//  Hidden on desktop (≥992px), visible on mobile
+// ────────────────────────────────────────────
+.o_radiostat_dashboard {
+  .sidebar-toggle-btn {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1050;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: $blue-medical !important;
+    color: #fff !important;
+    border: none;
+    box-shadow: 0 4px 16px rgba($blue-medical, 0.35);
+    font-size: 18px;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  // Overlay behind open sidebar — hidden by default
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.38);
+    z-index: 1045;
+    backdrop-filter: blur(2px);
+
+    &.active {
+      display: block;
+    }
+  }
+}
+
+// ────────────────────────────────────────────
+//  md  ≤ 991px  TABLET + LANDSCAPE PHONE
+//  Sidebar becomes a fixed slide-over drawer.
+//  Main content stays full-width — no stacking.
+// ────────────────────────────────────────────
+@media (max-width: 991.98px) {
+  .o_radiostat_dashboard {
+    // Keep rows — sidebar is a drawer, NOT stacked above content
+    flex-direction: row !important;
+
+    .sidebar-toggle-btn {
+      display: flex !important;
+    }
+
+    .o_dashboard_sidebar {
+      position: fixed !important;
+      top: 0;
+      left: -280px;
+      width: 260px !important;
+      height: 100vh !important;
+      z-index: 1050;
+      overflow-y: auto;
+      transition: left 0.28s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      box-shadow: none;
+
+      &.sidebar-open {
+        left: 0;
+        box-shadow: 6px 0 28px rgba(0, 0, 0, 0.16);
+      }
+    }
+
+    // Content always fills viewport
+    .o_dashboard_main {
+      width: 100% !important;
+      margin-left: 0 !important;
+    }
+
+    // Action bar: wrap filters below title
+    .dashboard-action-bar {
+      flex-wrap: wrap !important;
+      gap: 12px !important;
+      padding: 12px !important;
+
+      .dashboard-filters {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        width: 100%;
+      }
+    }
+
+    .chart-container-md {
+      height: 260px !important;
+    }
+
+    .container-fluid {
+      padding-left: 18px !important;
+      padding-right: 18px !important;
+    }
+  }
+}
+
+// ────────────────────────────────────────────
+//  sm  ≤ 767px  PHONE PORTRAIT
+//  2-col KPI grid. Tables scroll. Tight padding.
+// ────────────────────────────────────────────
+@media (max-width: 767.98px) {
+  .o_radiostat_dashboard {
+    .container-fluid {
+      padding: 12px !important;
+    }
+
+    .kpi {
+      padding: 12px 14px !important;
+      .kpi-val {
+        font-size: 20px !important;
+      }
+    }
+
+    // 2-column KPI grid
+    .kpi-col-sm,
+    .perf-kpi-col {
+      width: 50% !important;
+      flex: 0 0 50% !important;
+      max-width: 50% !important;
+    }
+
+    // Horizontal scroll tables
+    .table-responsive-wrapper {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+
+      .table {
+        min-width: 600px;
+        th,
+        td {
+          padding: 10px 12px !important;
+        }
+      }
+    }
+
+    .table-commissions {
+      min-width: 880px !important;
+    }
+    .chart-container-md {
+      height: 210px !important;
+    }
+
+    .custom-date-range {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 6px !important;
+      width: 100%;
+
+      .date-input-inline {
+        width: 100% !important;
+        min-width: unset !important;
+      }
+    }
+  }
+
+  // ─── Caisse / Banque tab view ───
+  .caisse-dashboard-container {
+    // Compact tab bar text
+    .nav.nav-tabs .nav-link {
+      padding: 10px 14px !important;
+      font-size: 12px !important;
+    }
+
+    // Header: stack title + action buttons
+    .caisse-top-bar {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 10px !important;
+
+      .caisse-top-actions {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        width: 100%;
+        .btn {
+          flex: 1 1 auto;
+        }
+      }
+    }
+
+    // Hero banner: stack amount + stats
+    .hero-kpi-banner {
+      flex-direction: column !important;
+      gap: 16px !important;
+      padding: 20px 16px !important;
+
+      .display-5 {
+        font-size: 2rem !important;
+      }
+
+      .hero-stats-group {
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        gap: 10px 20px !important;
+        text-align: left !important;
+        justify-content: flex-start !important;
+      }
+    }
+
+    // Filter bar: each section stacks vertically
+    .caisse-filter-bar {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 16px !important;
+      padding: 16px !important;
+
+      .animate__fadeIn {
+        animation: fadeIn 0.3s ease-in-out;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      // Each filter section: label stacks ABOVE controls
+      .filter-section {
+        border-left: none !important;
+        padding-left: 0 !important;
+        width: 100%;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 6px !important;
+
+        // Label is now on its own line (no wrapping)
+        > span.text-uppercase {
+          white-space: nowrap;
+          margin-bottom: 2px;
+        }
+      }
+
+      // Date inputs: keep side-by-side, each takes half the row
+      .date-inputs-row {
+        flex-wrap: nowrap !important;
+        width: 100%;
+
+        input[type="date"] {
+          flex: 1 1 0 !important;
+          width: auto !important; // ← removes the 100%-width stacking
+          min-width: 0 !important;
+          font-size: 12px !important;
+        }
+
+        // Keep the arrow visible but smaller
+        .fa-long-arrow-right {
+          flex-shrink: 0;
+        }
+      }
+
+      // "Actualiser" button: full width under the date pickers
+      .filter-section:first-child .btn-primary {
+        width: 100% !important;
+        justify-content: center;
+      }
+
+      // Type filter btn-group: full width, equal buttons
+      .btn-group {
+        width: 100% !important;
+        .btn {
+          flex: 1 1 auto !important;
+        }
+      }
+
+      // History toggle button: full width
+      .filter-section .btn:not(.btn-primary) {
+        width: 100% !important;
+        justify-content: center !important;
+      }
+
+      // Reset: full width
+      .ms-auto {
+        margin-left: 0 !important;
+        width: 100%;
+        .btn {
+          width: 100% !important;
+        }
+      }
+    }
+
+    // KPI summary cards: 2 per row
+    .row > .col-md-4 {
+      width: 50% !important;
+      flex: 0 0 50% !important;
+      max-width: 50% !important;
+    }
+
+    .table-responsive table {
+      min-width: 680px;
+    }
+  }
+}
+
+// ────────────────────────────────────────────
+//  xs  ≤ 479px  VERY SMALL PHONES
+//  Single-column everything.
+// ────────────────────────────────────────────
+@media (max-width: 479.98px) {
+  .o_radiostat_dashboard {
+    .kpi-col-sm,
+    .perf-kpi-col {
+      width: 100% !important;
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+    }
+  }
+
+  .caisse-dashboard-container {
+    // 1 col KPI cards
+    .row > .col-md-4 {
+      width: 100% !important;
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+    }
+
+    .display-5 {
+      font-size: 1.7rem !important;
+    }
+
+    // Tab bar scrolls if too narrow
+    .nav.nav-tabs {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      flex-wrap: nowrap !important;
+
+      .nav-link {
+        white-space: nowrap;
+        padding: 8px 12px !important;
+        font-size: 11px !important;
+      }
+    }
+  }
+}
+
+// ── Prescripteurs Pivot Table ────────────────────────────────────────────────
+.referrer-pivot-view {
+  .btn-teal {
+    background-color: #0d9488;
+    color: #fff;
+    border-color: #0d9488;
+  }
+  .btn-outline-secondary {
+    color: #64748b;
+    border-color: #e2e8f0;
+    background: #fff;
+    &:hover { background: #f1f5f9; }
+  }
+
+  .pivot-table {
+    font-size: 0.82rem;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    // Sticky first column
+    .pivot-sticky-col {
+      position: sticky;
+      left: 0;
+      background: #fff;
+      z-index: 2;
+      min-width: 200px;
+      border-right: 2px solid #ede9f5;
+      white-space: nowrap;
+    }
+
+    // Header row
+    .pivot-header-row {
+      th {
+        background: #0f1b2d;
+        color: #e2e8f0;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        font-weight: 700;
+        border: none;
+        padding-top: 12px;
+        padding-bottom: 12px;
+      }
+      .pivot-sticky-col {
+        background: #0f1b2d;
+        color: #e2e8f0;
+        border-right-color: #1e3a52;
+      }
+    }
+
+    // Data rows
+    .pivot-data-row {
+      td { border-color: #f1f5f9; vertical-align: middle; }
+      &:hover td { background-color: #f8f5ff !important; }
+      &:hover .pivot-sticky-col { background-color: #f8f5ff !important; }
+    }
+
+    // Total column
+    .pivot-total-col {
+      background-color: #f8f5ff;
+      border-left: 2px solid #ede9f5;
+      font-weight: 700;
+    }
+
+    // Footer row
+    .pivot-footer-row {
+      td {
+        background: #1e293b;
+        color: #e2e8f0;
+        font-weight: 700;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        border: none;
+        padding-top: 10px;
+        padding-bottom: 10px;
+      }
+      .pivot-sticky-col {
+        background: #1e293b;
+        color: #94a3b8;
+        border-right-color: #334155;
+      }
+      .pivot-total-col {
+        background: #1e293b;
+        color: #5eead4 !important;
+        border-left-color: #334155;
+      }
+    }
+
+    // Cell value styles
+    .pivot-cell-active {
+      display: inline-block;
+      background: #ede9f5;
+      color: #714b67;
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.8rem;
+    }
+    .pivot-cell-empty {
+      display: inline-block;
+      width: 100%;
+      color: #cbd5e1;
+    }
+  }
+}

@@ -1,0 +1,451 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_radiology_overview" model="ir.actions.report">
+        <field name="name">Rapport de Performance Globale</field>
+        <field name="model">res.company</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">odooapp_radiology_mdck_analytics.report_overview</field>
+        <field name="report_file">odooapp_radiology_mdck_analytics.report_overview</field>
+        <field name="paperformat_id" ref="paperformat_radiology_analytics" />
+        <field name="binding_model_id" eval="False" />
+        <field name="print_report_name">'Rapport_Performance'</field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════
+         QWeb Report — v4  wkhtmltopdf-safe
+         Fixes: dots via inline-block span, progress bars via
+         inline div width%, KPI top bar, logo without filter
+    ═══════════════════════════════════════════════════════ -->
+    <template id="report_overview">
+        <t t-call="web.html_container">
+            <t t-call="web.basic_layout">
+                <style>
+                    body, .page {
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 11px;
+                    color: #1e293b;
+                    margin: 0; padding: 0;
+                    }
+                    table { border-collapse: collapse; }
+                    td, th { padding: 0; margin: 0; }
+
+                    .sec-label {
+                    font-size: 8px; font-weight: bold;
+                    text-transform: uppercase; letter-spacing: 1.5px;
+                    color: #0e4d72;
+                    }
+                    /* Colored dot — must be inline-block span, NOT td */
+                    .dot {
+                    display: inline-block;
+                    width: 9px; height: 9px;
+                    border-radius: 50%;
+                    vertical-align: middle;
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                    }
+                    /* Progress bar track — inline-block div */
+                    .bar-track {
+                    display: inline-block;
+                    width: 72px; height: 5px;
+                    background-color: #e2e8f0;
+                    border-radius: 3px;
+                    vertical-align: middle;
+                    position: relative;
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                    overflow: hidden;
+                    }
+                    .bar-fill {
+                    display: inline-block;
+                    height: 5px;
+                    border-radius: 3px;
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                    }
+                    .mod-th {
+                    font-size: 7.5px; font-weight: bold;
+                    text-transform: uppercase; letter-spacing: 0.8px;
+                    color: #ffffff; padding: 8px 10px;
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                    }
+                    .mod-td {
+                    font-size: 10px; padding: 7px 10px;
+                    color: #1e293b; border-bottom: 1px solid #f1f5f9;
+                    vertical-align: middle;
+                    }
+                    .mod-td-ca {
+                    font-size: 10.5px; font-weight: bold;
+                    color: #0e4d72; padding: 7px 10px;
+                    text-align: right; border-bottom: 1px solid #f1f5f9;
+                    vertical-align: middle;
+                    }
+                    .mod-td-center {
+                    font-size: 10px; padding: 7px 10px;
+                    text-align: center; color: #64748b;
+                    border-bottom: 1px solid #f1f5f9;
+                    vertical-align: middle;
+                    }
+                    .total-td {
+                    font-size: 10.5px; font-weight: bold;
+                    color: #ffffff; padding: 9px 10px;
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                    vertical-align: middle;
+                    }
+                    /* wkhtmltopdf bg color enforcement */
+                    .bg-navy { background-color: #0f1b2d !important;
+                    -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+                    .bg-teal { background-color: #0d9488 !important;
+                    -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+                    .bg-ocean { background-color: #0e4d72 !important;
+                    -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+                    .bg-amber { background-color: #d97706 !important;
+                    -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+                    .bg-light { background-color: #f8fafc !important;
+                    -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+                    .bg-white { background-color: #ffffff !important;
+                    -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+                    .bg-mist { background-color: #162436 !important;
+                    -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+                </style>
+
+                <div class="page">
+
+                    <!-- ══ HEADER ══════════════════════════════════ -->
+                    <table width="100%" style="border-collapse:collapse; margin-bottom:0;">
+                        <tr>
+                            <td colspan="2" class="bg-navy" style="padding:18px 22px 16px 22px;">
+                                <table width="100%" style="border-collapse:collapse;">
+                                    <tr>
+                                        <!-- Left -->
+                                        <td style="width:58%; vertical-align:middle;">
+                                            <img t-if="company.logo"
+                                                t-att-src="image_data_uri(company.logo)"
+                                                style="max-height:50px; margin-bottom:9px; display:block;" />
+                                            <div
+                                                style="font-size:16px; font-weight:900; text-transform:uppercase; letter-spacing:0.5px; color:#ffffff; margin-bottom:3px;">
+                                                Rapport Analytique Radiology
+                                            </div>
+                                            <div
+                                                style="font-size:8px; color:#94a3b8; text-transform:uppercase; letter-spacing:1.5px;">
+                                                Performance &amp; Indicateurs Clés
+                                            </div>
+                                        </td>
+                                        <!-- Right: filter panel — period always shown, filters
+                                        below if active -->
+                                        <td
+                                            style="width:42%; vertical-align:middle; text-align:right;">
+                                            <span
+                                                style="display:inline-block; background-color:#162436; border:1px solid #1e3a52; border-radius:8px; padding:10px 14px; text-align:left; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                                                <div
+                                                    style="font-size:7px; text-transform:uppercase; letter-spacing:1.2px; color:#4a6a85; font-weight:bold; padding-bottom:5px; border-bottom:1px solid #1e3a52; margin-bottom:7px;">
+                                                    Filtres de Recherche
+                                                </div>
+                                                <!-- Period: always visible, styled as teal badge -->
+                                                <div
+                                                    style="font-size:9px; font-weight:bold; color:#5eead4; margin-bottom:5px;">
+                                                    <t t-esc="period_label" /> &#160;&#183;&#160; <t
+                                                        t-esc="date_from.strftime('%d/%m/%Y')" />
+                                                    &#8211; <t t-esc="date_to.strftime('%d/%m/%Y')" />
+                                                </div>
+                                                <!-- Optional filters -->
+                                                <div t-if="filters['modality']"
+                                                    style="font-size:9px; font-weight:bold; color:#e2e8f0; margin-bottom:3px;">
+                                                    <span style="color:#0d9488;">Modalité :</span>
+                                                    &#160;<t t-esc="filters['modality']" />
+                                                </div>
+                                                <div t-if="filters['referrer']"
+                                                    style="font-size:9px; font-weight:bold; color:#e2e8f0;">
+                                                    <span style="color:#0d9488;">Médecin :</span>
+                                                    &#160;<t t-esc="filters['referrer']" />
+                                                </div>
+                                                <div
+                                                    t-if="not (filters['modality'] or filters['sector'] or filters['referrer'])"
+                                                    style="font-size:8px; color:#4a6a85; font-style:italic;">
+                                                    Vue Globale (Aucun filtre)
+                                                </div>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        <!-- Accent stripe: two colored td cells -->
+                        <tr>
+                            <td class="bg-teal" style="height:4px; width:50%;"></td>
+                            <td class="bg-ocean" style="height:4px; width:50%;"></td>
+                        </tr>
+                    </table>
+
+                    <!-- ══ KPI CARDS ════════════════════════════════ -->
+                    <table width="100%"
+                        style="border-collapse:separate; border-spacing:8px 0; margin:16px 0 18px 0;">
+                        <tr>
+                            <t t-foreach="kpis" t-as="kpi">
+                                <t t-set="bar_col"
+                                    t-value="'#0d9488' if kpi_index == 0 else ('#0e4d72' if kpi_index == 1 else '#d97706')" />
+                                <td
+                                    style="vertical-align:top; border:1px solid #e2e8f0; border-radius:8px; background-color:#ffffff; -webkit-print-color-adjust:exact; print-color-adjust:exact; overflow:hidden;">
+                                    <!-- Top accent bar: a full-width span inside a div -->
+                                    <div
+                                        t-attf-style="height:3px; background-color:#{bar_col}; width:100%; -webkit-print-color-adjust:exact; print-color-adjust:exact;"></div>
+                                    <div style="padding:11px 14px 13px 14px;">
+                                        <div
+                                            style="font-size:7px; font-weight:bold; text-transform:uppercase; letter-spacing:1.2px; color:#94a3b8; margin-bottom:5px;">
+                                            <t t-esc="kpi['label']" />
+                                        </div>
+                                        <div
+                                            style="font-size:23px; font-weight:900; color:#0f1b2d; line-height:1; letter-spacing:-0.5px;">
+                                            <t
+                                                t-esc="'{:,.0f}'.format(kpi['value']).replace(',', ' ')" />
+                                            <span
+                                                style="font-size:10px; font-weight:600; color:#94a3b8; margin-left:3px;">
+                                                DH</span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </t>
+                        </tr>
+                    </table>
+
+                    <!-- ══ SECTION TITLE HELPER ═══════════════════════
+                         A reusable section-title row pattern:
+                         small teal square | label text | right hairline
+                    ════════════════════════════════════════════════ -->
+
+                    <!-- ── Modalité ── -->
+                    <table width="100%" style="border-collapse:collapse; margin-bottom:7px;">
+                        <tr>
+                            <td
+                                style="width:14px; height:14px; background-color:#0d9488; border-radius:2px; vertical-align:middle; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                                &#160;</td>
+                            <td style="padding-left:7px; white-space:nowrap; vertical-align:middle;">
+                                <span class="sec-label">Répartition par Modalité</span>
+                            </td>
+                            <td
+                                style="width:99%; border-bottom:1px solid #e2e8f0; vertical-align:middle;"></td>
+                        </tr>
+                    </table>
+
+                    <table width="100%"
+                        style="border-collapse:collapse; margin-bottom:18px; border:1px solid #e2e8f0; border-radius:8px;">
+                        <thead>
+                            <tr class="bg-navy">
+                                <th class="mod-th" style="text-align:left;  width:34%;">Modalité</th>
+                                <th class="mod-th" style="text-align:center; width:14%;">Examens</th>
+                                <th class="mod-th" style="text-align:right;  width:27%;">CA Généré</th>
+                                <th class="mod-th" style="text-align:left;   width:25%;">Part CA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="modality_data" t-as="m">
+                                <t t-set="row_bg"
+                                    t-value="'#f8fafc' if m_index % 2 == 1 else '#ffffff'" />
+                                <tr
+                                    t-attf-style="background-color:#{row_bg}; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                                    <td class="mod-td">
+                                        <!-- FIX: dot as inline-block span, NOT as td with
+                                        border-radius -->
+                                        <span class="dot"
+                                            t-attf-style="background-color:#{m['color']};"></span>
+                                        <span
+                                            style="font-weight:bold; font-size:10px; margin-left:7px; vertical-align:middle;">
+                                            <t t-esc="m['name']" />
+                                        </span>
+                                    </td>
+                                    <td class="mod-td-center">
+                                        <t t-esc="m['exams']" />
+                                    </td>
+                                    <td class="mod-td-ca">
+                                        <t t-esc="'{:,.0f}'.format(m['ca']).replace(',', ' ')" /> DH </td>
+                                    <td class="mod-td">
+                                        <!-- FIX: progress bar as inline-block divs, not nested
+                                        tables -->
+                                        <span class="bar-track">
+                                            <span class="bar-fill"
+                                                t-attf-style="width:#{min(int(m['part']), 100)}%; background-color:#{m['color']};"></span>
+                                        </span>
+                                        <span
+                                            style="font-size:8.5px; font-weight:bold; color:#64748b; margin-left:5px; vertical-align:middle;">
+                                            <t t-esc="'{:.1f}'.format(m['part'])" />% </span>
+                                    </td>
+                                </tr>
+                            </t>
+                            <tr class="bg-navy">
+                                <td class="total-td">TOTAL</td>
+                                <td class="total-td" style="text-align:center;">
+                                    <t t-esc="sum([m['exams'] for m in modality_data])" />
+                                </td>
+                                <td class="total-td" style="text-align:right;">
+                                    <t t-esc="'{:,.0f}'.format(totals['ca']).replace(',', ' ')" />
+                                    DH </td>
+                                <td class="total-td"
+                                    style="text-align:center; opacity:0.6; font-size:9px;">100 %</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- ── Évolution CA ── -->
+                    <t t-if="evo_labels">
+                        <table width="100%" style="border-collapse:collapse; margin-bottom:7px;">
+                            <tr>
+                                <td
+                                    style="width:14px; height:14px; background-color:#0d9488; border-radius:2px; vertical-align:middle; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                                    &#160;</td>
+                                <td
+                                    style="padding-left:7px; white-space:nowrap; vertical-align:middle;">
+                                    <span class="sec-label">Évolution du Chiffre d'Affaires</span>
+                                </td>
+                                <td
+                                    style="width:99%; border-bottom:1px solid #e2e8f0; vertical-align:middle;"></td>
+                            </tr>
+                        </table>
+
+                        <table width="100%"
+                            style="border-collapse:collapse; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:18px; background-color:#ffffff; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                            <tr>
+                                <td style="padding:12px 12px 0 12px;">
+                                    <!-- Bar chart: fixed table-layout, border:none on all cells -->
+                                    <table width="100%"
+                                        style="border-collapse:separate; border-spacing:0; table-layout:fixed; border-bottom:1px solid #e2e8f0;">
+                                        <tr style="vertical-align:bottom; height:72px;">
+                                            <t t-foreach="evo_labels" t-as="label">
+                                                <t t-set="val" t-value="evo_values[label_index]" />
+                                                <t t-set="bar_h"
+                                                    t-value="int(val / max_evo_value * 58) if max_evo_value else 0" />
+                                                <td
+                                                    style="text-align:center; vertical-align:bottom; padding:0 1px; border:none;">
+                                                    <div t-if="val > 0"
+                                                        style="font-size:6px; color:#94a3b8; font-weight:bold; margin-bottom:1px;">
+                                                        <t t-esc="int(val / 1000)" />K </div>
+                                                    <div
+                                                        t-attf-style="height:#{bar_h}px; min-height:2px; background-color:#0d9488; border-radius:2px 2px 0 0; -webkit-print-color-adjust:exact; print-color-adjust:exact;"></div>
+                                                </td>
+                                            </t>
+                                        </tr>
+                                    </table>
+                                    <!-- X-axis labels -->
+                                    <table width="100%"
+                                        style="border-collapse:separate; border-spacing:0; table-layout:fixed;">
+                                        <tr>
+                                            <t t-foreach="evo_labels" t-as="label">
+                                                <td
+                                                    style="text-align:center; padding:3px 1px 5px; font-size:6px; font-weight:bold; color:#94a3b8; overflow:hidden; white-space:nowrap; border:none;">
+                                                    <t t-esc="label" />
+                                                </td>
+                                            </t>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </t>
+
+                    <!-- ── Par Secteur Patient ── -->
+                    <t t-if="totals.get('mutu', 0) or totals.get('prive', 0)">
+                        <table width="100%" style="border-collapse:collapse; margin-bottom:7px;">
+                            <tr>
+                                <td
+                                    style="width:14px; height:14px; background-color:#0d9488; border-radius:2px; vertical-align:middle; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                                    &#160;</td>
+                                <td
+                                    style="padding-left:7px; white-space:nowrap; vertical-align:middle;">
+                                    <span class="sec-label">Par Secteur Patient</span>
+                                </td>
+                                <td
+                                    style="width:99%; border-bottom:1px solid #e2e8f0; vertical-align:middle;"></td>
+                            </tr>
+                        </table>
+
+                        <table width="100%"
+                            style="border-collapse:collapse; border:1px solid #e2e8f0; border-radius:8px; background-color:#ffffff; margin-bottom:18px; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                            <t t-if="totals.get('mutu', 0)">
+                                <t t-set="mutu_pct"
+                                    t-value="totals['mutu'] / totals['ca'] * 100 if totals['ca'] else 0" />
+                                <tr>
+                                    <!-- dot -->
+                                    <td
+                                        style="padding:11px 8px 11px 14px; border-bottom:1px solid #f1f5f9; width:22px; vertical-align:middle;">
+                                        <span class="dot" style="background-color:#0e4d72;"></span>
+                                    </td>
+                                    <!-- name -->
+                                    <td
+                                        style="padding:11px 12px 11px 4px; border-bottom:1px solid #f1f5f9; font-weight:bold; font-size:10.5px; color:#1e293b; width:110px; vertical-align:middle;">
+                                        Mutualiste
+                                    </td>
+                                    <!-- progress bar -->
+                                    <td
+                                        style="padding:11px 14px; border-bottom:1px solid #f1f5f9; vertical-align:middle;">
+                                        <span class="bar-track" style="width:100px;">
+                                            <span class="bar-fill"
+                                                t-attf-style="width:#{min(int(mutu_pct),100)}%; background-color:#0e4d72;"></span>
+                                        </span>
+                                    </td>
+                                    <!-- CA -->
+                                    <td
+                                        style="padding:11px 14px; border-bottom:1px solid #f1f5f9; font-weight:bold; font-size:10.5px; color:#0e4d72; text-align:right; white-space:nowrap; vertical-align:middle;">
+                                        <t
+                                            t-esc="'{:,.0f}'.format(totals['mutu']).replace(',', ' ')" />
+                                        DH </td>
+                                    <!-- pct -->
+                                    <td
+                                        style="padding:11px 14px; border-bottom:1px solid #f1f5f9; font-size:10px; font-weight:bold; color:#64748b; text-align:right; white-space:nowrap; width:46px; vertical-align:middle;">
+                                        <t t-esc="'{:.1f}'.format(mutu_pct)" />% </td>
+                                </tr>
+                            </t>
+                            <t t-if="totals.get('prive', 0)">
+                                <t t-set="prive_pct"
+                                    t-value="totals['prive'] / totals['ca'] * 100 if totals['ca'] else 0" />
+                                <tr>
+                                    <td
+                                        style="padding:11px 8px 11px 14px; width:22px; vertical-align:middle;">
+                                        <span class="dot" style="background-color:#0d9488;"></span>
+                                    </td>
+                                    <td
+                                        style="padding:11px 12px 11px 4px; font-weight:bold; font-size:10.5px; color:#1e293b; width:110px; vertical-align:middle;">
+                                        Privé
+                                    </td>
+                                    <td style="padding:11px 14px; vertical-align:middle;">
+                                        <span class="bar-track" style="width:100px;">
+                                            <span class="bar-fill"
+                                                t-attf-style="width:#{min(int(prive_pct),100)}%; background-color:#0d9488;"></span>
+                                        </span>
+                                    </td>
+                                    <td
+                                        style="padding:11px 14px; font-weight:bold; font-size:10.5px; color:#0e4d72; text-align:right; white-space:nowrap; vertical-align:middle;">
+                                        <t
+                                            t-esc="'{:,.0f}'.format(totals['prive']).replace(',', ' ')" />
+                                        DH </td>
+                                    <td
+                                        style="padding:11px 14px; font-size:10px; font-weight:bold; color:#64748b; text-align:right; white-space:nowrap; width:46px; vertical-align:middle;">
+                                        <t t-esc="'{:.1f}'.format(prive_pct)" />% </td>
+                                </tr>
+                            </t>
+                        </table>
+                    </t>
+
+                    <!-- ══ FOOTER ════════════════════════════════════ -->
+                    <table width="100%"
+                        style="border-collapse:collapse; border-top:1px solid #e2e8f0; margin-top:4px;">
+                        <tr>
+                            <td style="padding-top:7px; font-size:8px; color:#94a3b8;"> Rapport
+                                confidentiel &#8212; <t t-esc="company.name" /> &#8212; Généré le <t
+                                    t-esc="print_date.strftime('%d/%m/%Y à %H:%M')" />
+                            </td>
+                            <td style="padding-top:7px; text-align:right;">
+                                <span
+                                    style="display:inline-block; font-size:7.5px; font-weight:bold; text-transform:uppercase; letter-spacing:1px; color:#0d9488; background-color:#f0fdf4; border:1px solid #bbf7d0; padding:2px 10px; border-radius:10px; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                                    Confidentiel
+                                </span>
+                            </td>
+                        </tr>
+                    </table>
+
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

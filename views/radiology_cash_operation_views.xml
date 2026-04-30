@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_radiology_cash_motif_tree" model="ir.ui.view">
+        <field name="name">radiology.cash.motif.tree</field>
+        <field name="model">radiology.cash.motif</field>
+        <field name="arch" type="xml">
+            <list string="Motifs d'Opération" editable="bottom">
+                <field name="name" />
+                <field name="operation_type" />
+                <field name="is_virement_motif" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_radiology_cash_operation_tree" model="ir.ui.view">
+        <field name="name">radiology.cash.operation.tree</field>
+        <field name="model">radiology.cash.operation</field>
+        <field name="arch" type="xml">
+            <list string="Opérations de Caisse" decoration-info="operation_type == 'deposit'"
+                decoration-danger="operation_type == 'withdrawal'">
+                <field name="name" decoration-bf="1" />
+                <field name="date" />
+                <field name="operation_type" widget="badge"
+                    decoration-success="operation_type == 'deposit'"
+                    decoration-warning="operation_type == 'withdrawal'" />
+                <field name="motif_id" />
+                <field name="radiologist_id" optional="show" />
+                <field name="employee_id" widget="many2one_avatar_user" />
+                <field name="amount" sum="Total" />
+                <field name="currency_id" column_invisible="True" />
+                <field name="state" widget="badge" decoration-success="state == 'confirmed'" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_radiology_cash_operation_form" model="ir.ui.view">
+        <field name="name">radiology.cash.operation.form</field>
+        <field name="model">radiology.cash.operation</field>
+        <field name="arch" type="xml">
+            <form string="Nouvelle opération de caisse">
+                <sheet>
+                    <div class="o_horizontal_separator mb-4 mt-2 font-weight-bold text-uppercase"
+                        style="color: #13699b;">
+                        Nouvelle opération de caisse
+                    </div>
+                    <group>
+                        <group>
+                            <field name="operation_type" widget="radio"
+                                options="{'horizontal': true}" />
+                            <field name="amount" placeholder="0.00" />
+                        </group>
+                        <group>
+                            <field name="date" />
+                        </group>
+                    </group>
+                    <group>
+                        <field name="radiologist_id" options="{'no_create': True}" />
+                        <field name="employee_id" options="{'no_create': True, 'no_open': True}" />
+                        <field name="motif_id" options="{'no_open': True}" />
+                        <field name="notes" placeholder="Commentaire libre..." />
+                        <field name="attachment_ids" widget="many2many_binary"
+                            string="Pièces Justificatives" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_radiology_cash_operation" model="ir.actions.act_window">
+        <field name="name">Opérations de Caisse</field>
+        <field name="res_model">radiology.cash.operation</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez votre première opération de caisse.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_radiology_cash_motif" model="ir.actions.act_window">
+        <field name="name">Motifs d'Opération</field>
+        <field name="res_model">radiology.cash.motif</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Définissez les motifs pour vos opérations de caisse.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_radiology_cash_commission_payment" model="ir.actions.act_window">
+        <field name="name">Paiements Commissions (Caisse)</field>
+        <field name="res_model">radiology.cash.operation</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_commission_payment', '=', True)]</field>
+        <field name="context">{'default_is_commission_payment': True, 'default_operation_type': 'withdrawal'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Historique des paiements de commissions en espèces.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_radiology_cash_operation_history"
+        name="Historique des Opérations"
+        parent="menu_radiology_cash_root"
+        action="action_radiology_cash_operation"
+        sequence="12" />
+
+    <menuitem id="menu_radiology_cash_config"
+        name="Configuration"
+        parent="menu_radiology_cash_root"
+        groups="base.group_system"
+        sequence="100" />
+
+    <menuitem id="menu_radiology_cash_motif"
+        name="Motifs d'Opération"
+        parent="menu_radiology_cash_config"
+        action="action_radiology_cash_motif"
+        sequence="10" />
+</odoo>
